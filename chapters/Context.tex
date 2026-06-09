@@ -1,27 +1,40 @@
+\todo{Metti un cappello introduttivo al capitolo, ovvero 1-2 capoversi che introducono le sezioni. Una introduzione ``vera'' NON ``Nella \cref{sec:c-its} si parla \ldots \ldots. Nella \ldots)."} 
+
+\todo{ricordati le label che poi ti serviranno} 
+
 \section{Guida Cooperativa (C-ITS)}
-La guida cooperativa, definita all'interno degli standard ETSI come C-ITS (\textit{Cooperative Intelligent Transport System\footnote{I concetti, la terminologia e la suddivisione dei sottosistemi presentati in questa sezione sono basati sulle specifiche tecniche contenute nel Capitolo 4 dello standard \cite{c-its}.}}), nasce a seguito del riconoscimento delle limitazioni dei sistemi di assistenza tradizionali (ADAS, \textit{Advanced Driver Assistance Systems}).\\
+\label{sec:c-its}
 
-Gli ADAS hanno permesso di migliorare la sicurezza della guida e delle strade andando a introdurre controlli basati sull'analisi dell'ambiente circostante; sebbene aggiungano un layer di protezione importante essi possiedono un raggio d'azione limitato a quello che è il campo visivo dei sensori che li costituiscono.\\
+La guida cooperativa, definita all'interno degli standard ETSI come C-ITS (\textit{Cooperative Intelligent Transport System}) \cite{c-its},
+%%% \footnote{I concetti, la terminologia e la suddivisione dei sottosistemi presentati in questa sezione sono basati sulle specifiche tecniche contenute nel Capitolo 4 dello standard \cite{c-its}.}}), 
+nasce a seguito del riconoscimento delle limitazioni dei sistemi di assistenza tradizionali ADAS (\textit{Advanced Driver Assistance Systems}).
+\todo{Non lasciare una riga vuota tra un capoverso e il successivo e in generale non usare il doppio backslash per andare a capo. 
+I capoversi si separano con una riga vuota e basta.}
 
-E' importante sottolineare che sistemi di trasporto intelligente (ITS), di cui C-ITS fa parte, sebbene portino veicoli ad essere \textit{Automati} non significa che essi siano Autonomi.
+Gli ADAS hanno permesso di migliorare la sicurezza della guida e delle strade andando a introdurre controlli basati sull'analisi dell'ambiente circostante; sebbene aggiungano un layer di protezione importante essi possiedono un raggio d'azione limitato a quello che è il campo visivo dei sensori che li costituiscono.
+\todo{Se scrivi in italiano \ldots scrivi in italiano, layer è inglese. Probabilmente devi cambiare la frase, non solo scrivere ``strato'' al posto di layer.}
 
+\`E importante sottolineare che sistemi di trasporto intelligente (ITS), di cui C-ITS fa parte, sebbene portino veicoli ad essere \textit{Automati} non significa che essi siano Autonomi.
+\todo{Automati???}
 Un veicolo autonomo infatti rappresenta una entità completamente indipendente che prende decisioni in totale isolamento. 
 
-\clearpage
+%%% Lascia che sia LaTex a decideere come impaginare \clearpage
 
-E' invece sottolineato in modo chiaro nel report tecnico TR 102 638 - V2.1.1: 
+\`E invece sottolineato in modo chiaro nel report tecnico TR 102 638 - V2.1.1 (\cite[Cap.~4, p.~15]{its-applications}): 
 \begin{quote}
 \small\itshape
 Automated vehicle cannot be autonomous, they need to be assisted by the road infrastructure and need to stay always under the control of their users/owners (even remotely). They need to respect the existing traffic code and all other regulations which are applicable at the European and Member' states levels for transport systems.
-\flushright \cite[p.~15][Cap.~4]{its-applications}
 \end{quote}
 
-Gli attori di ITS invece fanno parte di un sistema complesso, in cui non solo i veicoli comunicano ma anche l'infrastruttura stradale diventa intelligente e dove la responsabilità rimane sempre legata ad un supervisore (che sia esso un utente o un proprietario).\\
+\todo{Ho capito più o meno cosa vuoi dire fino a qui, ma il discorso non è chiaro e lineare, prova a riscriverlo.}
 
-C-ITS è realizzata attraverso la condivisione real time di messaggi (tra nodi del'ecosistema stradale) permettendo quindi di estendere la zona di consapevolezza del veicolo, prima molto più ristretta. 
+
+Gli attori di ITS invece fanno parte di un sistema complesso, in cui non solo i veicoli comunicano ma anche l'infrastruttura stradale diventa intelligente, e dove la responsabilità rimane sempre legata ad un supervisore (che sia esso un utente o un proprietario).
+
+C-ITS è realizzata attraverso la condivisione real time di messaggi (tra nodi dell'ecosistema stradale) permettendo quindi di estendere la zona di consapevolezza del veicolo, prima molto più ristretta. 
 Lo scambio di messaggi non è limitato ad una comunicazione V2V (\textit{Vehicle to Vehicle}) ma è estesa ad un più ampio gruppo di attori, tra cui:
 \begin{itemize}
-    \item \textbf{RSU}: \textit{Road Side Unit}, unità fisse ai bordi della carreggiata che permettono di gestire cominicazioni tra veicoli o la trasmissione di informazioni utili alla viabilità (ad esempio la presenza di un cantiere).
+    \item \textbf{RSU}: \textit{Road Side Unit}, unità fisse ai bordi della carreggiata che permettono di gestire comunicazioni tra veicoli o la trasmissione di informazioni utili alla viabilità (ad esempio la presenza di un cantiere).
     \item \textbf{Personal ITS}: dispositivo personale che comunica con gli altri nodi informando della presenza del suo proprietario, un pedone ad esempio.
     \item \textbf{Central ITS}: componente che funge da hub centrale per la ricezione e la diffusione di messaggi non critici, che non richiedono una latenza molto bassa. Permettono quindi di gestire:
         \begin{itemize}
