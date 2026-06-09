@@ -1,20 +1,295 @@
-\section{Guida Cooperativa}
-Breve introduzione sulla guida cooperativa
-\subsection{CAM}
-Descrizione dei messaggi CAM: cosa sono, perche ci sono, come sono strutturati (in riferimento allo standard)
-\subsection{Platooning}
-Descrizione del concetto di platooning (significato, motivi, etc)
+\section{Guida Cooperativa (C-ITS)}
+La guida cooperativa, definita all'interno degli standard ETSI come C-ITS (\textit{Cooperative Intelligent Transport System\footnote{I concetti, la terminologia e la suddivisione dei sottosistemi presentati in questa sezione sono basati sulle specifiche tecniche contenute nel Capitolo 4 dello standard \cite{c-its}.}}), nasce a seguito del riconoscimento delle limitazioni dei sistemi di assistenza tradizionali (ADAS, \textit{Advanced Driver Assistance Systems}).\\
 
-\section{Misbehaviour}
-Descrizione del concetto di Misbehaviour
+Gli ADAS hanno permesso di migliorare la sicurezza della guida e delle strade andando a introdurre controlli basati sull'analisi dell'ambiente circostante; sebbene aggiungano un layer di protezione importante essi possiedono un raggio d'azione limitato a quello che è il campo visivo dei sensori che li costituiscono.\\
+
+E' importante sottolineare che sistemi di trasporto intelligente (ITS), di cui C-ITS fa parte, sebbene portino veicoli ad essere \textit{Automati} non significa che essi siano Autonomi.
+
+Un veicolo autonomo infatti rappresenta una entità completamente indipendente che prende decisioni in totale isolamento. 
+
+\clearpage
+
+E' invece sottolineato in modo chiaro nel report tecnico TR 102 638 - V2.1.1: 
+\begin{quote}
+\small\itshape
+Automated vehicle cannot be autonomous, they need to be assisted by the road infrastructure and need to stay always under the control of their users/owners (even remotely). They need to respect the existing traffic code and all other regulations which are applicable at the European and Member' states levels for transport systems.
+\flushright \cite[p.~15][Cap.~4]{its-applications}
+\end{quote}
+
+Gli attori di ITS invece fanno parte di un sistema complesso, in cui non solo i veicoli comunicano ma anche l'infrastruttura stradale diventa intelligente e dove la responsabilità rimane sempre legata ad un supervisore (che sia esso un utente o un proprietario).\\
+
+C-ITS è realizzata attraverso la condivisione real time di messaggi (tra nodi del'ecosistema stradale) permettendo quindi di estendere la zona di consapevolezza del veicolo, prima molto più ristretta. 
+Lo scambio di messaggi non è limitato ad una comunicazione V2V (\textit{Vehicle to Vehicle}) ma è estesa ad un più ampio gruppo di attori, tra cui:
+\begin{itemize}
+    \item \textbf{RSU}: \textit{Road Side Unit}, unità fisse ai bordi della carreggiata che permettono di gestire cominicazioni tra veicoli o la trasmissione di informazioni utili alla viabilità (ad esempio la presenza di un cantiere).
+    \item \textbf{Personal ITS}: dispositivo personale che comunica con gli altri nodi informando della presenza del suo proprietario, un pedone ad esempio.
+    \item \textbf{Central ITS}: componente che funge da hub centrale per la ricezione e la diffusione di messaggi non critici, che non richiedono una latenza molto bassa. Permettono quindi di gestire:
+        \begin{itemize}
+            \item Sicurezza \cite[Cap.~7]{its-security-architecture}: PKI, \textit{public key infastructure}, contenente EA (\textit{Enrolment Authority}) e CA (\textit{Certificate Authority}); MA (\textit{Misbehaviour Authority}) per l'analisi dei report di misbehaviur.
+            \item Estensione della comunicazione a distanze ancora maggiori.
+        \end{itemize}
+    Le segnalazioni di emergenza o la gestione del Platoon rimangono all'interno della comunicazione end-to-end.
+\end{itemize}
+Si parla quindi di V2X, \textit{Vehicle-to-Everything}, un'architettura di comunicazione che permette una maggiore consapevolezza del contesto in cui veicoli e VRU (\textit{Vulnerable Road Users} classificati formalmente all'interno dello standard \cite[Cap.~4]{vru}) sono immersi, aumentando quindi la sicurezza e l'efficienza stradale.
+
+
+
+
+
+
+\subsection{CAM}
+I messaggi CAM\footnote{Informazioni tecniche presentate in questa sottosezione contenute nello standard \cite{cam}.}, \textit{Cooperative Awareness Messages}, sono generati dal CAS (\textit{Cooperative Awareness Service}).
+CAS è una applicazione di supporto che lavora a livello \textit{facilities} dello stack protocollare ITS.\\
+
+Un messaggio CAM è uno dei messaggi scambiati all'interno di C-ITS, esso contiene informazioni (che variano in base al tipo di ITS-S \textit{Intelligent Transport Systems Station}, nodo della rete) sullo stato del ITS-S mittente. Nel caso di CAM scambiati per comunicare la presenza di un nodo il contenuto include: timestamp, posizione geografica, dati cinematici, sistemi attivi a bordo etc; sono anche contenute informazioni in merito al mittente stesso: dimensioni, tipologia di veicolo e ruolo nella rete stradale.\\
+
+I dati scambiati con i CAMs possono essere utilizzati da un ricevente per molteplici fini: ad esempio, confrontando lo stato del veicolo mittente con il proprio, l'ITS-S ricevente può stimare il rischio di collisione e, se necessario, avvisare il conducente tramite l'interfaccia uomo-macchina (HMI) o i sistemi di bordo.\\
+
+La generazione e la trasmissione periodica dei CAM sono definite all'interno del protocollo CAM.
+I CAMs, all'interno di una comunicazione broadcast, devono essere propagati dall'ITS-S mittente per un \textbf{singolo} hop verso gli ITS-S riceventi (che quindi sono in range diretto con il sender), i CAMs quindi non vengono inoltrati.\\
+
+La frequenza di generazione di un messaggio CAM è compresa tra 10 Hz (\textit{CAM ogni 100ms}) e 1 Hz (\textit{CAM ogni 1000ms}). La frequenza non è costante, dipende infatti dalla dinamica del mittente, esempi possono essere:
+\begin{itemize}
+    \item \textbf{Cambi di stato bruschi}: frenate improvvise, curve etc.
+    \item \textbf{Zone critiche}: In avvicinamento ad una intersezione la frequenza può essere aumentata per andare ad incrementare la probabilità di ricezione da parte di altri ITS-S.
+\end{itemize}
+E' importante sottolineare che nel caso di variazione di frequenza essa rimane costante per un determinato numero di invii, tornando successivamente ad una frequenza standard.\\
+
+Per una corretta comunicazione ed interpretazione ogni CAM deve essere provvisto di un tempo di generazione, segue quindi la necessità di sincronizzazione temporale tra i vari attori di C-ITS.
+Il vincolo temporale non è solo sulla frequenza ma anche sul tempo di generazione del CAM stesso: tra l'evento che fa da trigger per la generazione del CAM e la ricezione dal livello di rete/trasporto del CAM generato devono passare al massimo 50ms.
+
+\subsubsection{Struttura CAM}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=1\textwidth]{images/Context/cam-structure.png}
+\caption{Struttura generale CAM}
+\label{fig:cam-structure}
+\end{figure}
+
+Un messaggio CAM è costituito da un ITS PDU (\textit{Protocol Data Unit}) Header e da un insieme di container che ne costituiscono il PDU payload.
+Il PDU Header è un'intestazione comune a tutti i CAM che include informazioni quali la versione del protocollo, la tipologia di messaggio e l'identificativo univoco del nodo mittente (ITS-S ID).\\
+
+Il Payload invece contiene il \texttt{generationDeltaTime} necessario per la sincronizzazione temporale e il componente \texttt{camParameters} che contiene i container.
+I container (che possono essere obbligatori o opzionali) contengono a loro volta ulteriori elementi e strutture dati, di seguito un dettaglio:
+
+\begin{itemize}
+\item \textbf{Basic Container} (Obbligatorio): deve essere presente in tutti i messaggi CAM generati da qualsiasi tipologia di stazione ITS. Fornisce le informazioni di base del nodo mittente.
+\item \textbf{High Frequency (HF) Container}: contiene le informazioni che variano rapidamente nel tempo. Lo standard ne definisce due varianti in base allo scopo della comunicazione:
+\begin{itemize}
+    \item \textit{Consapevolezza per veicoli}: inserito nelle comunicazioni veicolari, racchiude lo stato cinematico del mezzo (es. velocità, accelerazione, angolo di sterzata);
+    \item \textit{Consapevolezza dell'infrastruttura stradale}: contiene informazioni relative a zone di comunicazione protette.
+\end{itemize}
+
+\item \textbf{Low Frequency (LF) Container} (Opzionale): previsto esclusivamente per i messaggi di consapevolezza per veicoli. Contiene dati statici o a lenta variazione temporale, come ad esempio lo stato dei sistemi di illuminazione esterna del veicolo (indicatori di direzione, fari).
+
+\item \textbf{Special Vehicle Container} (Opzionale): incluso unicamente nei messaggi veicolari qualora il mezzo rivesta un ruolo speciale nel traffico stradale (veicoli di soccorso, trasporti eccezionali, mezzi pubblici etc). La presenza di questo container è vincolata al campo \texttt{vehicleRole} del \textit{Low Frequency Container}.
+
+\item \textbf{Extension Container} (Opzionale): consiste in una struttura che a sua volta contiene container di tipo \texttt{WrappedExtensionContainer}.
+\end{itemize}
+
+
+\subsubsection{C-ACC}
+Un esempio di possibile sistema costruito grazie allo scambio di messaggi CAM è il C-ACC (\textit{Cooperative Adaptive Cruise Control} \cite[Sez.~5.2.3]{its-applications}).
+
+Differentemente dal classico ACC, C-ACC utilizza una comunicazione continua verso un veicolo target (TV, \textit{Target Vehicle}) che permette di regolare dinamicamente il time-gap sul TV, stabilizzandolo molto di più rispetto a ciò che può essere garantito in  mediante l'impiego dei soli sensori locali frontali.
+
+C-ACC non è limitato solo all'ascolto di CAMs del veicolo che lo precede ma anche di messagi provenienti da RSU (contenenti informazioni su limiti di velocità o altri dati per la guida), oltre che CAMs provenienti da veicoli antecedenti al TV [\figurename~\ref{fig:cacc}].
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=1\textwidth]{images/Context/cacc.png}
+\caption{Scenario esteso utilizzo C-ACC}
+\label{fig:cacc}
+\end{figure}
+
+L'utilizzo di un insieme di informazioni così vasto permette di incrementare la fluidità del flusso veicolare ed il comfort di guida, minimizzando frenate ed accelerazioni.
+
+
+
+
+\subsection{Platooning}
+\label{subsec:platoon}
+Il concetto di Platooning \cite[Sez.~5.4.5]{its-applications} rappresenta uno stadio più avanzato di coordinamento cinematico all'interno di un insieme di veicoli, inglobando simultaneamente sia il \textbf{controllo longitudinale} che il \textbf{controllo laterale} (gestione automatizzata dello sterzo e della traiettoria); estende quindi il C-ACC che tipicamente lavora solo longitudinalmente (accelerazioni e frenate).
+
+Un Platoon [\figurename~\ref{fig:platoon-structure}] è una stringa di veicoli che procedono coordinandosi tra loro; non è più una semplice comunicazione con unico fine di aumentare la consapevolezza veicolare, ma un coordinamento diretto.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/Context/platoon-structure.png}
+    \caption{Struttura di un Platoon (Tratta da \cite{platoon-structure}).}
+    \label{fig:platoon-structure}
+\end{figure}
+
+L'obiettivo del Platooning è quello di ridurre la distanza tra i veicoli permettendo di gestire frentate ed accelerazioni in modo simultaneo, introducendo significativi vantaggi; tra i principali benefici possiamo elencare:
+
+\begin{itemize}
+    \item \textbf{Maggiore efficienza energetica e risparmio di carburante.}
+    \item \textbf{Diminuzione della congestione stradale}: la sincronizzazione tra veicoli permette di ottimizzare la capacità della carreggiata, aumentando la densità di mezzi che possono transitare in modo sicuro nello stesso segmento di rete. Permette in oltre di ridurre la congestione in orari di picco.
+    \item \textbf{Migliore esperienza di guida in lunghi tragitti}: l'aggiungersi ad un Platoon una volta che ci si è immessi in autostrada renderebbe la supervisione del veicolo prevalentemente passiva.
+\end{itemize}
+
+
+
+
+\section{Misbehavior}
+L'introduzione del concetto di \textit{Platoon} (Sottosezione~\ref{subsec:platoon}), e più in generale dei sistemi C-ITS, determina un fondamentale cambio di paradigma: le logiche decisionali a bordo veicolo non si basano più esclusivamente sui dati  rilevati dalla sensoristica locale, ma integrano le informazioni provenienti dall'esterno.
+
+Sebbene tale approccio cooperativo apporti un incremento sostanziale in termini di sicurezza stradale ed efficienza (sia logistica che energetica), esso introduce al contempo una criticità: la dipendenza intrinseca dalla veridicità e dall'integrità dei dati scambiati all'interno della rete.\\
+
+Di conseguenza, oltre alle minacce di sicurezza informatica tradizionali — quali \textit{Jamming}, \textit{Data Injection}, \textit{Sensor Manipulation} o l'eventuale compromissione delle chiavi crittografiche — emerge un'ulteriore possibile rischio. Si tratta dello scenario in cui un attore della rete, pur essendo in possesso di credenziali valide, rappresenta una minaccia, comunicando dati anomali, falsificati o distorti in modo casuale o sistematico.
+
+Questo specifico problema di sicurezza viene definito, \textbf{Misbehavior}.
+
+
+
 \subsection{Dataset VeReMi}
-Descrizione del Dataset
+Per andare a lavorare ed effettuare analisi in merito a Misbehavior è stato utilizzato il dataset \textit{VeReMi} (\textit{Vehicular Reference Misbehavior} Dataset), sviluppato dall'Università di Ulm e concepito specificamente per la valutazione di meccanismi di \textit{Misbehavior Detection} in reti veicolari (VANETs).\\
+
+Il dataset è strutturato in tre versioni distinte; successivamente tratteremo solo della prima (VeReMi 2018 \cite{van2018veremi}) e della seconda (VeReMi Extension 2020 \cite{veremi-extension}). La prima release è basata su simulazioni (parametri indicati nella Tabella ~\ref{tab:veremi_parameters}) all'interno dello scenario \textit{LuST (Luxembourg SUMO Traffic Scenario)}: utilizzato per replicare una configurazione di mobilità realistica basata sul traffico di una parte della città di Lussemburgo, coprendo un'area di 1,61~$\text{km}^2$ con una densità di picco pari a 67,4~veicoli/$\text{km}^2$.\\
+
+\begin{table}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Parametro} & \textbf{Valore} & \textbf{Note} \\
+        \midrule
+        Mobilità & SUMO LuST (DUA static) &  \\
+        Inizio simulazione & (3,5,7)h & Controlla la densità \\
+        Durata simulazione & 100s &  \\
+        Probabilità attaccante & (0,1, 0,2, 0,3) & Attaccante con questa probabilità \\
+        Area di simulazione & 2300,5400-6300,6300 & Vari tipi di strada \\
+        Modello interferenza segnale & Two-Ray Interference & Default di VEINS \\
+        Schermatura ostacoli & Simple & Default di VEINS \\
+        Fading & Jakes & Default di VEINS \\
+        Shadowing & Log-Normal & Default di VEINS \\
+        Implementazione MAC & 802.11p & Default di VEINS \\
+        Rumore termico & -110dbm & Default di VEINS \\
+        Potenza di trasmissione & 20mW & Default di VEINS \\
+        Bit rate & 6Mbps & Default di VEINS (migliore ricezione) \\
+        Sensibilità & -89dBm & Default di VEINS \\
+        Modello antenna & Monopole on roof & Default di VEINS \\
+        Frequenza di beaconing & 1Hz & Default di VEINS \\
+        \bottomrule
+    \end{tabular}
+    }
+ \caption{Parametri di simulazione della prima versione del dataset VeReMi.}
+ \label{tab:veremi_parameters}
+\end{table}
+
+I framework utilizzati per la generazione del dataset sono: VEINS, OMNeT++ per la simulazione ad eventi discreti e SUMO per la simulazione veicolare.
+
+Il dataset è strutturato in log di messaggi in formato JSON generati da ciascun veicolo, distinti principalmente in due due tipologie: i dati GPS locali del veicolo stesso (\textit{type 2} strutturano quella che è la \textit{Ground Truth}) ed i messaggi BSM (\textit{Basic Safety Message}) ricevuti dai veicoli circostanti (\textit{type 3}).\\
+
+La versione Extension del dataset introduce simulazioni distribuite in due finestre temporali critiche: la fascia 7:00--9:00 (alta densità veicolare) e la fascia 14:00--16:00 (bassa densità veicolare), oltre che uno scenario di 24 ore; la percentuale di veicoli malevoli è fissa ed impostata al 30\%. 
+
+Questa nuova release comprende 19 tipologie di malfunzionamenti, anomalie o attacchi:
+
+\begin{itemize}
+    \item \textbf{Time-related}: \textit{Delayed Messages}.
+    \item \textbf{Position-related}: \textit{Constant Position}, \textit{Random Position}, \textit{Constant Position Offset}, \textit{Random Position Offset}.
+    \item \textbf{Speed-related}: \textit{Constant Speed}, \textit{Random Speed}, \textit{Constant Speed Offset}, \textit{Random Speed Offset}.
+    \item \textbf{Network-related}: \textit{DoS Attack}, \textit{DoS Random}.
+    \item \textbf{Replay-based}: \textit{Data Replay}, \textit{Disruptive Attack}.
+    \item \textbf{Identity-related}: \textit{Traffic Congestion Sybil}, \textit{DoS Random Sybil}, \textit{Data Replay Sybil}, \textit{DoS Disruptive Sybil}.
+    \item \textbf{Multi-parameter}: \textit{Eventual Stop}.
+\end{itemize}
+
+
+I lavori di misbehavior detection presentati successivamente (MDS) in questa tesi sono basati su un sottoinsieme di essi: malfunzionamenti relativi a posizione (\textit{Constant, Random e Random Offset}), velocità (\textit{Random e Random Offset}), \textit{Eventual Stop} ed attacchi di replay di informazioni (\textit{Data Replay, Disruptive}).
+
+Il lavoro di questa tesi si concentra unicamente su due categorie di attacchi: \textit{Data Replay e Disruptive}.
+
+
+
+
 \subsection{MDS}
-Descrizione dell' MDS
+\mytodo{citazione articolo mds}
+Il \textit{Misbehavior Detection System} (MDS) descritto all'interno dell'articolo [da citare] è stato progettato per rilevare misbehavior all'interno di platoon di veicoli.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.4\textwidth]{images/Context/mds-architecture.png}
+\caption{Architettura MDS}
+\label{fig:mds-architecture}
+\end{figure}
+
+Osservando l'architettura dell'MDS [\figurename~\ref{fig:mds-architecture}] si evince come ogni CAM ricevuto viene processato per essere passato ai due componenti principali: \textbf{AI\_MDS} e \textbf{Rule\_MDS}.
+
+Essi restituiscono una valutazione sulla natura del CAM ricevuto ($\Lambda_{\mathrm{A}}$ e $\Lambda_{\mathrm{R}}$) assieme ai livelli di confidenza della stessa ($\nu_{\mathrm{A}}$ e $\nu_{\mathrm{R}}$).
+
+I risultati vengono poi uniti dal \textbf{Decider} tramite la seguente legge [sez 3.2 dell'articolo da citare] basata sul modello \textit{Confidence-based Score Fusion (CSF)}:
+
+\begin{equation}
+\begin{aligned}
+    s_d &= \nu_{\mathrm{R}} \cdot (2\Lambda_{\mathrm{R}} - 1) + \nu_{\mathrm{A}} \cdot (2\Lambda_{\mathrm{A}} - 1) \\
+    \Lambda_{\mathrm{D}} &= \mathrm{sign}[s_d]
+\end{aligned}
+\end{equation}
+
+
+dove $\mathrm{sign}[]$ è una funzione che restituisce $1$ (CAM anomalo) se l'argomento è $\ge 0$ e $0$ (CAM autentico/genuino) altrimenti. 
+
+La legge permette oltre che dare il verdtto in caso di risposte concordi ma anche quando gli output dei due componenti differiscono: in tale caso seleziona il verdetto con il livello di confidenza maggiore.
+
+Nel caso in cui $\Lambda_{\mathrm{R}}$ o $\Lambda_{\mathrm{A}}$ siano indecisi la decisione si affida esclusivamente al verdetto disponibile, ovvero si assume una confidenza pari a $0$ da parte dell'MDS (Rule o AI) che non ha classificato il messaggio.
+
+
+
+
 
 \section{Ambienti di Simulazione}
-Breve descrizione degli ambienti di simulazione
-\subsection{Omnet++}
-\subsection{Sumo}
-\subsection{Veins}
-\subsection{Plexe}
+Breve descrizione degli ambienti di simulazione utilizzati per validare il lavoro svolto in questa tesi.
+\subsection{OMNEeT++}
+\label{subsec:omnetpp}
+\textbf{OMNeT++}~\cite{omnetpp} (\textit{Objective Modular Network Testbed in C++}) è una libreria e un framework di simulazione ad eventi discreti, orientato agli oggetti, modulare e basato su componenti, sviluppato principalmente per la modellazione di simulatori di rete (nonostante esso non nasca come simulatore di rete ma di eventi discreti). Il termine ``rete'' viene qui inteso con un significato vasto, che comprende non solo le reti di comunicazione cablate e wireless, ma anche reti \textit{on-chip} (NoC), sistemi di accodamento, architetture di calcolo ad alte prestazioni (HPC), soluzioni di cloud computing e reti veicolari (VANETs).
+
+
+\subsubsection{Architettura e Componenti Principali}
+Il nucleo di OMNeT++ si basa su un'architettura a componenti discreti fortemente riutilizzabili. I blocchi costruttivi fondamentali del framework sono i seguenti:
+\begin{itemize}
+    \item \textbf{Kernel di simulazione (Simulation Kernel)}
+    \item \textbf{Linguaggio NED (Network Description)}: Un linguaggio di alto livello utilizzato per definire e descrivere la topologia della rete, le connessioni e l'organizzazione gerarchica dei moduli. I file NED consentono sia una modellazione testuale sia una rappresentazione grafica.
+    \item \textbf{IDE}: Un IDE basato sulla piattaforma Eclipse.
+    \item  \textbf{Interfaccie per le simulazioi}: sia GUI che CLI.
+\end{itemize}
+
+
+\subsection{SUMO}
+\label{subsec:sumo}
+\textbf{SUMO}~\cite{sumo} (\textit{Simulation of Urban Mobility}) è una suite di simulazione del traffico stradale open-source. Sviluppato a partire dal 2001 dai ricercatori dell'Istituto di Sistemi di Trasporto del Centro Aerospaziale Tedesco (DLR) diventato poi, nel 2018, progetto ufficiale presso \textit{Eclipse Foundation}.
+
+SUMO permette di simulare il comportamento di ogni singola entità all'interno del sistema stradale (veicoli, pedoni, ciclisti e mezzi di trasporto pubblico). Ciascuna entità si muove autonomamente all'interno della rete. 
+
+Il framework è dotato di un'interfaccia grafica (\textit{sumo-gui}) che permette di seguire l'evoluzione dello scenario in tempo discreto (anche con passi di simulazione molto ridotti) e di monitorare in tempo reale i parametri istantanei dei veicoli — quali ad esempio posizione, velocità, accelerazione.
+
+L'esecuzione di una simulazione all'interno di SUMO richiede di la configurazione di due file \texttt{.xml}:
+\begin{itemize}
+    \item \textbf{\texttt{net.xml}:} definisce l'intera struttura della rete stradale, inclusi i nodi (intersezioni), i segmenti stradali (\textit{edges}), le corsie (\textit{lanes}) etc.
+    \item \textbf{\texttt{rou.xml}:} definisce la domanda di mobilità all'interno della rete, specificando le tipologie di veicoli, le loro caratteristiche, i flussi e i relativi percorsi (\textit{routes}) da seguire.
+\end{itemize}
+
+
+
+\subsection{VEINS}
+\textbf{Veins}~\cite{veins} (\textit{Vehicular in Network Simulation}) è un framework open-source di riferimento per la simulazione di reti di comunicazione wireless veicolari (\textit{Vehicular Ad-Hoc Networks}, VANET).
+
+Veins non agisce come entità isolata, ma fa parte di un'architettura complessa [\figurename~\ref{fig:veins-architecture}]; ogni simulazione infatti porta alla collaborazione dei dei due componenti descritti nelle sezioni precedenti: Veins viene eseguito all'interno di \textit{OMNeT++}, sezione~\ref{subsec:omnetpp}, per gestire la simulazione ad eventi discreti e \textit{SUMO}, sezione~\ref{subsec:sumo}, come simulatore del traffico stradale.\\
+
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.8\textwidth]{images/Context/veins-architecture.png}
+\caption{Architettura Veins}
+\label{fig:veins-architecture}
+\end{figure}
+
+Entrambi i simulatori sono interconnessi tramite un socket TCP, utilizzando un protocollo di comunicazione standard: \textbf{TraCI} (\textit{Traffic Control Interface}). Questo meccanismo consente di realizzare una co-simulazione bidirezionalmente accoppiata tra il traffico stradale e il traffico di rete. 
+
+Nello specifico, ogni movimento compiuto dai veicoli all'interno di SUMO viene riflesso come uno spostamento dei rispettivi nodi all'interno della simulazione OMNeT++. Segue quindi che i nodi di rete hanno la capacità di interagire dinamicamente con la simulazione stradale in corso, permettendo, ad esempio, di modellare ed analizzare l'influenza diretta delle comunicazioni inter-veicolari (\textit{Inter-Vehicle Communication}, IVC) sulle dinamiche del traffico stradale.
+
+
+
+\subsection{PLEXE}
+Per modellare e quindi analizzare scenari di guida cooperativa ed in modo più specifico Platoon è stata utilizzato \textbf{Plexe}~\cite{plexe}: un framework open-source che estende le funzionalità di SUMO e Veins per consentire la simulazione realistica di sistemi di \textit{platooning}.

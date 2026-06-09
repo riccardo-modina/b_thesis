@@ -16,6 +16,10 @@
 \usepackage[binary-units,per-mode=symbol]{siunitx}
 \usepackage{url}
 \sisetup{list-final-separator = {, and }}
+
+% pacchetto per inserire formule
+\usepackage{amsmath}
+
 % \usepackage[italian]{babel}
 \usepackage[capitalise]{cleveref}
 \crefname{section}{Sect.}{Sect.}
@@ -44,6 +48,8 @@
 % permette di usare il comando \todo{testo} per scrivere del testo in una casella arancione per indicare i to-do
 \usepackage{todonotes}
 \presetkeys{todonotes}{inline}{}
+% comando nuovo per aggiungere todo personali, bianco
+\newcommand{\mytodo}[1]{\todo[backgroundcolor=white, linecolor=gray, bordercolor=gray]{#1}}
 
 % con il comando \lstinputlistings{file.txt} si può inserire codice nel testo
 \lstset{
@@ -81,9 +87,9 @@ captionpos=b
 
 \usepackage{setspace}
 
-% pacchetti per gestire la creazione di alberi binari
-\usepackage{forest}
-\usetikzlibrary{arrows.meta}
+% pacchetti per la gestione delle tabelle
+\usepackage{booktabs} 
+\usepackage{array}
 
 % le prossime sezioni (escluso DOCUMENT) possono essere inseriti o tolti a seconda di come piace di più esteticamente la tesi (o a seconda delle indicazioni del relatore)
 
