@@ -1,35 +1,25 @@
-\todo{Metti un cappello introduttivo al capitolo, ovvero 1-2 capoversi che introducono le sezioni. Una introduzione ``vera'' NON ``Nella \cref{sec:c-its} si parla \ldots \ldots. Nella \ldots)."} 
+Il presente capitolo ha l'obiettivo di delineare il contesto, gli studi di riferimento e le tecnologie su cui si basa il lavoro proposto in questa tesi. 
 
-\todo{ricordati le label che poi ti serviranno} 
+L'analisi parte dall'esame del cambio di paradigma all'interno del settore dei trasporti: una transizione da una sicurezza stradale basata esclusivamente sulla sensoristica di bordo verso un ecosistema cooperativo e distribuito (C-ITS, Sez.~\ref{sec:c-its}). In questo ambito, viene approfondita la struttura di una delle tipologie di messaggi scambiati (CAM, Subsez.~\ref{subsec:cam}) e vengono esplorate le applicazioni nate da tale architettura, quali il C-ACC (Subsez.~\ref{subsec:cam}) ed il Platooning (Subsez.~\ref{subsec:platoon}), mettendone in luce sia i benefici in termini di sicurezza ed efficienza sia le vulnerabilità intrinseche. Il focus viene quindi orientato sul concetto di Misbehavior (Sez.~\ref{sec:misbehavior}) e sull'architettura del sistema di rilevamento dello stesso (MDS Subsez.~\ref{subsec:mds}) che ha come obiettivo l'aumento di resilienza in attori soggetti a questo tipo di comportamento. Viene poi descritto il dataset VeReMi (Subsez.~\ref{subsec:veremi}), il quale contiene messaggi, pronti all'uso e generati all'interno di uno scenario di guida cooperativa ben definito, utili per sperimentare le modifiche proposte.
+
+A conclusione del capitolo, viene fornita una panoramica sulle tecnologie di simulazione utilizzate per lo sviluppo e la validazione del lavoro descritto in questa tesi: OMNeT++ (Subsez.~\ref{subsec:omnetpp}), SUMO (Subsez.~\ref{subsec:sumo}), Veins (Subsez.~\ref{subsec:veins}) e Plexe (Subsez.~\ref{subsec:plexe}).
 
 \section{Guida Cooperativa (C-ITS)}
 \label{sec:c-its}
 
-La guida cooperativa, definita all'interno degli standard ETSI come C-ITS (\textit{Cooperative Intelligent Transport System}) \cite{c-its},
-%%% \footnote{I concetti, la terminologia e la suddivisione dei sottosistemi presentati in questa sezione sono basati sulle specifiche tecniche contenute nel Capitolo 4 dello standard \cite{c-its}.}}), 
-nasce a seguito del riconoscimento delle limitazioni dei sistemi di assistenza tradizionali ADAS (\textit{Advanced Driver Assistance Systems}).
-\todo{Non lasciare una riga vuota tra un capoverso e il successivo e in generale non usare il doppio backslash per andare a capo. 
-I capoversi si separano con una riga vuota e basta.}
 
-Gli ADAS hanno permesso di migliorare la sicurezza della guida e delle strade andando a introdurre controlli basati sull'analisi dell'ambiente circostante; sebbene aggiungano un layer di protezione importante essi possiedono un raggio d'azione limitato a quello che è il campo visivo dei sensori che li costituiscono.
-\todo{Se scrivi in italiano \ldots scrivi in italiano, layer è inglese. Probabilmente devi cambiare la frase, non solo scrivere ``strato'' al posto di layer.}
+La guida cooperativa, definita all'interno degli standard ETSI come C-ITS (\textit{Cooperative Intelligent Transport System}) \cite{c-its}, nasce dalla necessità di superare le limitazioni intrinseche dei sistemi di assistenza alla guida tradizionali, noti come ADAS (\textit{Advanced Driver Assistance Systems}). 
 
-\`E importante sottolineare che sistemi di trasporto intelligente (ITS), di cui C-ITS fa parte, sebbene portino veicoli ad essere \textit{Automati} non significa che essi siano Autonomi.
-\todo{Automati???}
-Un veicolo autonomo infatti rappresenta una entità completamente indipendente che prende decisioni in totale isolamento. 
+Sebbene gli ADAS abbiano incrementato i livelli di sicurezza stradale introducendo controlli basati sull'analisi dell'ambiente circostante, la loro efficacia rimane vincolata alla portata e al campo visivo dei sensori installati a bordo del singolo veicolo (quali radar, lidar e telecamere ad esempio).
 
-%%% Lascia che sia LaTex a decideere come impaginare \clearpage
+In questo contesto, è fondamentale introdurre una distinzione terminologica e concettuale tra automazione e autonomia. L'implementazine di sistemi di trasporto intelligente (ITS), di cui C-ITS fa parte, porta i veicoli verso livelli progressivamente maggior di \textit{automatizzazione}, non portandoli però ad essere \textit{autonomi}. Un veicolo autonomo è infatti un'entità indipendente, che prende decisioni in totale isolamento, contrariamente a ciò che è chiaramente evidenziato nel report tecnico ETSI TR 102 638 - V2.1.1 \cite[Cap.~4, p.~15]{its-applications}:
 
-\`E invece sottolineato in modo chiaro nel report tecnico TR 102 638 - V2.1.1 (\cite[Cap.~4, p.~15]{its-applications}): 
 \begin{quote}
 \small\itshape
 Automated vehicle cannot be autonomous, they need to be assisted by the road infrastructure and need to stay always under the control of their users/owners (even remotely). They need to respect the existing traffic code and all other regulations which are applicable at the European and Member' states levels for transport systems.
 \end{quote}
 
-\todo{Ho capito più o meno cosa vuoi dire fino a qui, ma il discorso non è chiaro e lineare, prova a riscriverlo.}
-
-
-Gli attori di ITS invece fanno parte di un sistema complesso, in cui non solo i veicoli comunicano ma anche l'infrastruttura stradale diventa intelligente, e dove la responsabilità rimane sempre legata ad un supervisore (che sia esso un utente o un proprietario).
+Il paradigma C-ITS propone dunque un approccio collaborativo: l'obiettivo non è l'isolamento decisionale del mezzo, bensì la sua perfetta integrazione all'interno di una rete cooperativa in cui veicoli ed infrastrutture stradali scambiano informazioni, mantenendo però la responsabilità sull'individuo.
 
 C-ITS è realizzata attraverso la condivisione real time di messaggi (tra nodi dell'ecosistema stradale) permettendo quindi di estendere la zona di consapevolezza del veicolo, prima molto più ristretta. 
 Lo scambio di messaggi non è limitato ad una comunicazione V2V (\textit{Vehicle to Vehicle}) ma è estesa ad un più ampio gruppo di attori, tra cui:
@@ -51,22 +41,23 @@ Si parla quindi di V2X, \textit{Vehicle-to-Everything}, un'architettura di comun
 
 
 \subsection{CAM}
-I messaggi CAM\footnote{Informazioni tecniche presentate in questa sottosezione contenute nello standard \cite{cam}.}, \textit{Cooperative Awareness Messages}, sono generati dal CAS (\textit{Cooperative Awareness Service}).
-CAS è una applicazione di supporto che lavora a livello \textit{facilities} dello stack protocollare ITS.\\
+\label{subsec:cam}
+I messaggi CAM \cite{cam}, \textit{Cooperative Awareness Messages}, sono generati dal CAS (\textit{Cooperative Awareness Service}).
+CAS è una applicazione di supporto che lavora a livello \textit{facilities} dello stack protocollare ITS.
 
-Un messaggio CAM è uno dei messaggi scambiati all'interno di C-ITS, esso contiene informazioni (che variano in base al tipo di ITS-S \textit{Intelligent Transport Systems Station}, nodo della rete) sullo stato del ITS-S mittente. Nel caso di CAM scambiati per comunicare la presenza di un nodo il contenuto include: timestamp, posizione geografica, dati cinematici, sistemi attivi a bordo etc; sono anche contenute informazioni in merito al mittente stesso: dimensioni, tipologia di veicolo e ruolo nella rete stradale.\\
+Un messaggio CAM è uno dei messaggi scambiati all'interno di C-ITS, esso contiene informazioni (che variano in base al tipo di ITS-S \textit{Intelligent Transport Systems Station}, nodo della rete) sullo stato del ITS-S mittente. Nel caso di CAM scambiati per comunicare la presenza di un nodo il contenuto include: timestamp, posizione geografica, dati cinematici, sistemi attivi a bordo etc; sono anche contenute informazioni in merito al mittente stesso: dimensioni, tipologia di veicolo e ruolo nella rete stradale.
 
-I dati scambiati con i CAMs possono essere utilizzati da un ricevente per molteplici fini: ad esempio, confrontando lo stato del veicolo mittente con il proprio, l'ITS-S ricevente può stimare il rischio di collisione e, se necessario, avvisare il conducente tramite l'interfaccia uomo-macchina (HMI) o i sistemi di bordo.\\
+I dati scambiati con i CAMs possono essere utilizzati da un ricevente per molteplici fini: ad esempio, confrontando lo stato del veicolo mittente con il proprio, l'ITS-S ricevente può stimare il rischio di collisione e, se necessario, avvisare il conducente tramite l'interfaccia uomo-macchina (HMI) o i sistemi di bordo.
 
 La generazione e la trasmissione periodica dei CAM sono definite all'interno del protocollo CAM.
-I CAMs, all'interno di una comunicazione broadcast, devono essere propagati dall'ITS-S mittente per un \textbf{singolo} hop verso gli ITS-S riceventi (che quindi sono in range diretto con il sender), i CAMs quindi non vengono inoltrati.\\
+I CAMs, all'interno di una comunicazione broadcast, devono essere propagati dall'ITS-S mittente per un \textbf{singolo} hop verso gli ITS-S riceventi (che quindi sono in range diretto con il sender), i CAMs quindi non vengono inoltrati.
 
 La frequenza di generazione di un messaggio CAM è compresa tra 10 Hz (\textit{CAM ogni 100ms}) e 1 Hz (\textit{CAM ogni 1000ms}). La frequenza non è costante, dipende infatti dalla dinamica del mittente, esempi possono essere:
 \begin{itemize}
     \item \textbf{Cambi di stato bruschi}: frenate improvvise, curve etc.
     \item \textbf{Zone critiche}: In avvicinamento ad una intersezione la frequenza può essere aumentata per andare ad incrementare la probabilità di ricezione da parte di altri ITS-S.
 \end{itemize}
-E' importante sottolineare che nel caso di variazione di frequenza essa rimane costante per un determinato numero di invii, tornando successivamente ad una frequenza standard.\\
+E' importante sottolineare che nel caso di variazione di frequenza essa rimane costante per un determinato numero di invii, tornando successivamente ad una frequenza standard.
 
 Per una corretta comunicazione ed interpretazione ogni CAM deve essere provvisto di un tempo di generazione, segue quindi la necessità di sincronizzazione temporale tra i vari attori di C-ITS.
 Il vincolo temporale non è solo sulla frequenza ma anche sul tempo di generazione del CAM stesso: tra l'evento che fa da trigger per la generazione del CAM e la ricezione dal livello di rete/trasporto del CAM generato devono passare al massimo 50ms.
@@ -81,7 +72,7 @@ Il vincolo temporale non è solo sulla frequenza ma anche sul tempo di generazio
 \end{figure}
 
 Un messaggio CAM è costituito da un ITS PDU (\textit{Protocol Data Unit}) Header e da un insieme di container che ne costituiscono il PDU payload.
-Il PDU Header è un'intestazione comune a tutti i CAM che include informazioni quali la versione del protocollo, la tipologia di messaggio e l'identificativo univoco del nodo mittente (ITS-S ID).\\
+Il PDU Header è un'intestazione comune a tutti i CAM che include informazioni quali la versione del protocollo, la tipologia di messaggio e l'identificativo univoco del nodo mittente (ITS-S ID).
 
 Il Payload invece contiene il \texttt{generationDeltaTime} necessario per la sincronizzazione temporale e il componente \texttt{camParameters} che contiene i container.
 I container (che possono essere obbligatori o opzionali) contengono a loro volta ulteriori elementi e strutture dati, di seguito un dettaglio:
@@ -146,9 +137,10 @@ L'obiettivo del Platooning è quello di ridurre la distanza tra i veicoli permet
 
 
 \section{Misbehavior}
+\label{sec:misbehavior}
 L'introduzione del concetto di \textit{Platoon} (Sottosezione~\ref{subsec:platoon}), e più in generale dei sistemi C-ITS, determina un fondamentale cambio di paradigma: le logiche decisionali a bordo veicolo non si basano più esclusivamente sui dati  rilevati dalla sensoristica locale, ma integrano le informazioni provenienti dall'esterno.
 
-Sebbene tale approccio cooperativo apporti un incremento sostanziale in termini di sicurezza stradale ed efficienza (sia logistica che energetica), esso introduce al contempo una criticità: la dipendenza intrinseca dalla veridicità e dall'integrità dei dati scambiati all'interno della rete.\\
+Sebbene tale approccio cooperativo apporti un incremento sostanziale in termini di sicurezza stradale ed efficienza (sia logistica che energetica), esso introduce al contempo una criticità: la dipendenza intrinseca dalla veridicità e dall'integrità dei dati scambiati all'interno della rete.
 
 Di conseguenza, oltre alle minacce di sicurezza informatica tradizionali — quali \textit{Jamming}, \textit{Data Injection}, \textit{Sensor Manipulation} o l'eventuale compromissione delle chiavi crittografiche — emerge un'ulteriore possibile rischio. Si tratta dello scenario in cui un attore della rete, pur essendo in possesso di credenziali valide, rappresenta una minaccia, comunicando dati anomali, falsificati o distorti in modo casuale o sistematico.
 
@@ -157,9 +149,10 @@ Questo specifico problema di sicurezza viene definito, \textbf{Misbehavior}.
 
 
 \subsection{Dataset VeReMi}
-Per andare a lavorare ed effettuare analisi in merito a Misbehavior è stato utilizzato il dataset \textit{VeReMi} (\textit{Vehicular Reference Misbehavior} Dataset), sviluppato dall'Università di Ulm e concepito specificamente per la valutazione di meccanismi di \textit{Misbehavior Detection} in reti veicolari (VANETs).\\
+\label{subsec:veremi}
+Per andare a lavorare ed effettuare analisi in merito a Misbehavior è stato utilizzato il dataset \textit{VeReMi} (\textit{Vehicular Reference Misbehavior} Dataset), sviluppato dall'Università di Ulm e concepito specificamente per la valutazione di meccanismi di \textit{Misbehavior Detection} in reti veicolari (VANETs).
 
-Il dataset è strutturato in tre versioni distinte; successivamente tratteremo solo della prima (VeReMi 2018 \cite{van2018veremi}) e della seconda (VeReMi Extension 2020 \cite{veremi-extension}). La prima release è basata su simulazioni (parametri indicati nella Tabella ~\ref{tab:veremi_parameters}) all'interno dello scenario \textit{LuST (Luxembourg SUMO Traffic Scenario)}: utilizzato per replicare una configurazione di mobilità realistica basata sul traffico di una parte della città di Lussemburgo, coprendo un'area di 1,61~$\text{km}^2$ con una densità di picco pari a 67,4~veicoli/$\text{km}^2$.\\
+Il dataset è strutturato in tre versioni distinte; successivamente tratteremo solo della prima (VeReMi 2018 \cite{van2018veremi}) e della seconda (VeReMi Extension 2020 \cite{veremi-extension}). La prima release è basata su simulazioni (parametri indicati nella Tabella ~\ref{tab:veremi_parameters}) all'interno dello scenario \textit{LuST (Luxembourg SUMO Traffic Scenario)}: utilizzato per replicare una configurazione di mobilità realistica basata sul traffico di una parte della città di Lussemburgo, coprendo un'area di 1,61~$\text{km}^2$ con una densità di picco pari a 67,4~veicoli/$\text{km}^2$.
 
 \begin{table}[htbp]
     \centering
@@ -193,7 +186,7 @@ Il dataset è strutturato in tre versioni distinte; successivamente tratteremo s
 
 I framework utilizzati per la generazione del dataset sono: VEINS, OMNeT++ per la simulazione ad eventi discreti e SUMO per la simulazione veicolare.
 
-Il dataset è strutturato in log di messaggi in formato JSON generati da ciascun veicolo, distinti principalmente in due due tipologie: i dati GPS locali del veicolo stesso (\textit{type 2} strutturano quella che è la \textit{Ground Truth}) ed i messaggi BSM (\textit{Basic Safety Message}) ricevuti dai veicoli circostanti (\textit{type 3}).\\
+Il dataset è strutturato in log di messaggi in formato JSON generati da ciascun veicolo, distinti principalmente in due due tipologie: i dati GPS locali del veicolo stesso (\textit{type 2} strutturano quella che è la \textit{Ground Truth}) ed i messaggi BSM (\textit{Basic Safety Message}) ricevuti dai veicoli circostanti (\textit{type 3}).
 
 La versione Extension del dataset introduce simulazioni distribuite in due finestre temporali critiche: la fascia 7:00--9:00 (alta densità veicolare) e la fascia 14:00--16:00 (bassa densità veicolare), oltre che uno scenario di 24 ore; la percentuale di veicoli malevoli è fissa ed impostata al 30\%. 
 
@@ -218,6 +211,7 @@ Il lavoro di questa tesi si concentra unicamente su due categorie di attacchi: \
 
 
 \subsection{MDS}
+\label{subsec:mds}
 \mytodo{citazione articolo mds}
 Il \textit{Misbehavior Detection System} (MDS) descritto all'interno dell'articolo [da citare] è stato progettato per rilevare misbehavior all'interno di platoon di veicoli.
 
@@ -253,7 +247,9 @@ Nel caso in cui $\Lambda_{\mathrm{R}}$ o $\Lambda_{\mathrm{A}}$ siano indecisi l
 
 
 \section{Ambienti di Simulazione}
+\label{sec:sim-env}
 Breve descrizione degli ambienti di simulazione utilizzati per validare il lavoro svolto in questa tesi.
+
 \subsection{OMNEeT++}
 \label{subsec:omnetpp}
 \textbf{OMNeT++}~\cite{omnetpp} (\textit{Objective Modular Network Testbed in C++}) è una libreria e un framework di simulazione ad eventi discreti, orientato agli oggetti, modulare e basato su componenti, sviluppato principalmente per la modellazione di simulatori di rete (nonostante esso non nasca come simulatore di rete ma di eventi discreti). Il termine ``rete'' viene qui inteso con un significato vasto, che comprende non solo le reti di comunicazione cablate e wireless, ma anche reti \textit{on-chip} (NoC), sistemi di accodamento, architetture di calcolo ad alte prestazioni (HPC), soluzioni di cloud computing e reti veicolari (VANETs).
@@ -286,9 +282,10 @@ L'esecuzione di una simulazione all'interno di SUMO richiede di la configurazion
 
 
 \subsection{VEINS}
+\label{subsec:veins}
 \textbf{Veins}~\cite{veins} (\textit{Vehicular in Network Simulation}) è un framework open-source di riferimento per la simulazione di reti di comunicazione wireless veicolari (\textit{Vehicular Ad-Hoc Networks}, VANET).
 
-Veins non agisce come entità isolata, ma fa parte di un'architettura complessa [\figurename~\ref{fig:veins-architecture}]; ogni simulazione infatti porta alla collaborazione dei dei due componenti descritti nelle sezioni precedenti: Veins viene eseguito all'interno di \textit{OMNeT++}, sezione~\ref{subsec:omnetpp}, per gestire la simulazione ad eventi discreti e \textit{SUMO}, sezione~\ref{subsec:sumo}, come simulatore del traffico stradale.\\
+Veins non agisce come entità isolata, ma fa parte di un'architettura complessa [\figurename~\ref{fig:veins-architecture}]; ogni simulazione infatti porta alla collaborazione dei dei due componenti descritti nelle sezioni precedenti: Veins viene eseguito all'interno di \textit{OMNeT++}, sezione~\ref{subsec:omnetpp}, per gestire la simulazione ad eventi discreti e \textit{SUMO}, sezione~\ref{subsec:sumo}, come simulatore del traffico stradale.
 
 
 \begin{figure}[h!]
@@ -305,4 +302,5 @@ Nello specifico, ogni movimento compiuto dai veicoli all'interno di SUMO viene r
 
 
 \subsection{PLEXE}
+\label{subsec:plexe}
 Per modellare e quindi analizzare scenari di guida cooperativa ed in modo più specifico Platoon è stata utilizzato \textbf{Plexe}~\cite{plexe}: un framework open-source che estende le funzionalità di SUMO e Veins per consentire la simulazione realistica di sistemi di \textit{platooning}.
