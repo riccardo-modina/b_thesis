@@ -1,8 +1,7 @@
 Il presente capitolo ha l'obiettivo di delineare il contesto, gli studi di riferimento e le tecnologie su cui si basa il lavoro proposto in questa tesi. 
 
-L'analisi parte dall'esame del cambio di paradigma all'interno del settore dei trasporti: una transizione da una sicurezza stradale basata esclusivamente sulla sensoristica di bordo verso un ecosistema cooperativo e distribuito (C-ITS, Sez.~\ref{sec:c-its}). In questo ambito, viene approfondita la struttura di una delle tipologie di messaggi scambiati (CAM, Subsez.~\ref{subsec:cam}) e vengono esplorate le applicazioni nate da tale architettura, quali il C-ACC (Subsez.~\ref{subsec:cam}) ed il Platooning (Subsez.~\ref{subsec:platoon}), mettendone in luce sia i benefici in termini di sicurezza ed efficienza sia le vulnerabilità intrinseche. Il focus viene quindi orientato sul concetto di Misbehavior (Sez.~\ref{sec:misbehavior}) e sull'architettura del sistema di rilevamento dello stesso (MDS Subsez.~\ref{subsec:mds}) che ha come obiettivo l'aumento di resilienza in attori soggetti a questo tipo di comportamento. Viene poi descritto il dataset VeReMi (Subsez.~\ref{subsec:veremi}), il quale contiene messaggi, pronti all'uso e generati all'interno di uno scenario di guida cooperativa ben definito, utili per sperimentare le modifiche proposte.
+L'analisi parte dall'esame del cambio di paradigma all'interno del settore dei trasporti: una transizione da una sicurezza stradale basata esclusivamente sulla sensoristica di bordo verso un ecosistema cooperativo e distribuito. Sebbene l'introduzione di tale tecnologia porti ad un minor ruolo attivo del conducente, è importante sottolineare come, in ultimo luogo, la responsabilità ricada comunque sull'umano.
 
-A conclusione del capitolo, viene fornita una panoramica sulle tecnologie di simulazione utilizzate per lo sviluppo e la validazione del lavoro descritto in questa tesi: OMNeT++ (Subsez.~\ref{subsec:omnetpp}), SUMO (Subsez.~\ref{subsec:sumo}), Veins (Subsez.~\ref{subsec:veins}) e Plexe (Subsez.~\ref{subsec:plexe}).
 
 \section{Guida Cooperativa (C-ITS)}
 \label{sec:c-its}
@@ -19,7 +18,7 @@ In questo contesto, è fondamentale introdurre una distinzione terminologica e c
 Automated vehicle cannot be autonomous, they need to be assisted by the road infrastructure and need to stay always under the control of their users/owners (even remotely). They need to respect the existing traffic code and all other regulations which are applicable at the European and Member' states levels for transport systems.
 \end{quote}
 
-Il paradigma C-ITS propone dunque un approccio collaborativo: l'obiettivo non è l'isolamento decisionale del mezzo, bensì la sua perfetta integrazione all'interno di una rete cooperativa in cui veicoli ed infrastrutture stradali scambiano informazioni, mantenendo però la responsabilità sull'individuo.
+Il paradigma C-ITS propone dunque un approccio collaborativo: l'obiettivo non è l'isolamento decisionale del mezzo, bensì la sua integrazione all'interno di una rete cooperativa in cui veicoli ed infrastrutture stradali scambiano informazioni, permettendo, in ultimo luogo, di andare ad escludere l'errore umano nella gestione della sicurezza.
 
 C-ITS è realizzata attraverso la condivisione real time di messaggi (tra nodi dell'ecosistema stradale) permettendo quindi di estendere la zona di consapevolezza del veicolo, prima molto più ristretta. 
 Lo scambio di messaggi non è limitato ad una comunicazione V2V (\textit{Vehicle to Vehicle}) ma è estesa ad un più ampio gruppo di attori, tra cui:
@@ -33,19 +32,18 @@ Lo scambio di messaggi non è limitato ad una comunicazione V2V (\textit{Vehicle
         \end{itemize}
     Le segnalazioni di emergenza o la gestione del Platoon rimangono all'interno della comunicazione end-to-end.
 \end{itemize}
-Si parla quindi di V2X, \textit{Vehicle-to-Everything}, un'architettura di comunicazione che permette una maggiore consapevolezza del contesto in cui veicoli e VRU (\textit{Vulnerable Road Users} classificati formalmente all'interno dello standard \cite[Cap.~4]{vru}) sono immersi, aumentando quindi la sicurezza e l'efficienza stradale.
+Si parla quindi di V2X, \textit{Vehicle-to-Everything}, un'architettura di comunicazione che permette una maggiore consapevolezza del contesto in cui veicoli e VRU (\textit{Vulnerable Road Users} classificati formalmente all'interno dello standard \cite[Cap.~4]{vru}) sono immersi.
 
 
 
-
-
-
-\subsection{CAM}
-\label{subsec:cam}
+\subsection{Messaggi Scambiati}
+\label{subsec:messages}
+All'interno di una architettura C-ITS i messaggi scambiati sono di tipologie e strutture ben definite, essi dipendono infatti dalla natura della comunicazione e dalla sorgente di quest'ultima.
+\subsubsection{CAM}
 I messaggi CAM \cite{cam}, \textit{Cooperative Awareness Messages}, sono generati dal CAS (\textit{Cooperative Awareness Service}).
 CAS è una applicazione di supporto che lavora a livello \textit{facilities} dello stack protocollare ITS.
 
-Un messaggio CAM è uno dei messaggi scambiati all'interno di C-ITS, esso contiene informazioni (che variano in base al tipo di ITS-S \textit{Intelligent Transport Systems Station}, nodo della rete) sullo stato del ITS-S mittente. Nel caso di CAM scambiati per comunicare la presenza di un nodo il contenuto include: timestamp, posizione geografica, dati cinematici, sistemi attivi a bordo etc; sono anche contenute informazioni in merito al mittente stesso: dimensioni, tipologia di veicolo e ruolo nella rete stradale.
+CAM contiene informazioni (che variano in base al tipo di ITS-S \textit{Intelligent Transport Systems Station}, nodo della rete) sullo stato del ITS-S mittente. Nel caso di CAM scambiati per comunicare la presenza di un nodo il contenuto include: timestamp, posizione geografica, dati cinematici, sistemi attivi a bordo etc; sono anche contenute informazioni in merito al mittente stesso: dimensioni, tipologia di veicolo e ruolo nella rete stradale.
 
 I dati scambiati con i CAMs possono essere utilizzati da un ricevente per molteplici fini: ad esempio, confrontando lo stato del veicolo mittente con il proprio, l'ITS-S ricevente può stimare il rischio di collisione e, se necessario, avvisare il conducente tramite l'interfaccia uomo-macchina (HMI) o i sistemi di bordo.
 
@@ -61,8 +59,6 @@ E' importante sottolineare che nel caso di variazione di frequenza essa rimane c
 
 Per una corretta comunicazione ed interpretazione ogni CAM deve essere provvisto di un tempo di generazione, segue quindi la necessità di sincronizzazione temporale tra i vari attori di C-ITS.
 Il vincolo temporale non è solo sulla frequenza ma anche sul tempo di generazione del CAM stesso: tra l'evento che fa da trigger per la generazione del CAM e la ricezione dal livello di rete/trasporto del CAM generato devono passare al massimo 50ms.
-
-\subsubsection{Struttura CAM}
 
 \begin{figure}[h!]
 \centering
@@ -92,8 +88,6 @@ I container (che possono essere obbligatori o opzionali) contengono a loro volta
 \item \textbf{Extension Container} (Opzionale): consiste in una struttura che a sua volta contiene container di tipo \texttt{WrappedExtensionContainer}.
 \end{itemize}
 
-
-\subsubsection{C-ACC}
 Un esempio di possibile sistema costruito grazie allo scambio di messaggi CAM è il C-ACC (\textit{Cooperative Adaptive Cruise Control} \cite[Sez.~5.2.3]{its-applications}).
 
 Differentemente dal classico ACC, C-ACC utilizza una comunicazione continua verso un veicolo target (TV, \textit{Target Vehicle}) che permette di regolare dinamicamente il time-gap sul TV, stabilizzandolo molto di più rispetto a ciò che può essere garantito in  mediante l'impiego dei soli sensori locali frontali.
@@ -107,13 +101,96 @@ C-ACC non è limitato solo all'ascolto di CAMs del veicolo che lo precede ma anc
 \label{fig:cacc}
 \end{figure}
 
-L'utilizzo di un insieme di informazioni così vasto permette di incrementare la fluidità del flusso veicolare ed il comfort di guida, minimizzando frenate ed accelerazioni.
 
+\subsubsection{DENM}
+I messaggi DENM \cite{denm}, \textit{Decentralized Environmental Notification Message}, contengono informazioni relative ad un evento che potrebbe aver impatto sulla sicurezza della rete stradale, ad esempio: incidente, lavori sulla carreggiata oppure condizioni meteo avverse (\textit{elenco completo \cite[Tabella 9]{denm}}.
+
+Il DEN (\textit{Decentralized Environmental Notification}) è l'applicazione di livello \textit{facilities} dello stack ITS che, implementando il protocollo DENM, permette la gestione di invio e ricezione di messaggi DENM.
+
+I DENM, differentemente dai CAM, vengono inoltrati dai vari ITS-S; l'inoltro non è infinito ma ci sono meccanismi come \textit{Keep-Alive Forwarding} che permettono una gestione della catena di inoltri dello stesso.
+
+Come per i messaggi CAM anche il DENM è costituito [\figurename~\ref{fig:denm-structure}] da un PDU Header e da un PDU Payload contenente un insieme di container.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.8\textwidth]{images/Context/denm-structure.png}
+\caption{Struttura generale DENM}
+\label{fig:denm-structure}
+\end{figure}
+
+Il PDU Header include le informazioni sulla versione del protocollo, il tipo di messaggio e l'identificativo della stazione (\textit{ITS-S ID}) dell'ITS-S generatore.
+
+I container contenuti nel payload sono i seguenti:
+\begin{itemize}
+    \item \textbf{Management container}: informazioni sul DENM e sul relativo protocollo.
+    \item \textbf{Situation container}: contiene le informazioni relative al tipo di evento rilevato.
+    \item \textbf{Location container}: contiene le informazioni sulla posizione dell'evento e il riferimento geografico.
+    \item \textbf{A' la carte container}: informazioni aggiuntive non incluse nei precedenti container.
+\end{itemize}
+
+
+\subsection{Autenticazione Messaggio}
+I messaggi scambiati all'interno di un sistema di C-ITS, per garantire una maggiore sicurezza di comunicazione, presentano delle parti autenticate.
+
+La firma, dettagliata successivamente, viene effettuata all'interno del modulo \textit{Security}, un blocco dell'architettura ITS [\figurename~\ref{fig:its-architecture}] che presenta un'interfaccia verso ogni altro blocco.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/Context/its-architecture.png}
+    \caption{Architettura ITS. \cite{its-architecture}}
+    \label{fig:its-architecture}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=1\textwidth]{images/Context/message-flow.png}
+    \caption{Flusso del messaggio in uscita (sinistra) ed entrata (destra). \cite{network-security}}
+    \label{fig:message-flow}
+\end{figure}
+
+Il flusso di un messaggio all'interno dello stack [\figurename~\ref{fig:message-flow}] attraversa i vari blocchi e più volte viene iterpellato il modulo di sicurezza. Quest'ultimo presenta diverse interfaccie con però una struttura comune; essa presenta diversi servizi tra cui \textit{SIGN} il quale firma ciò che viene richiesto in una struttura dati che certifica l'autenticazione.
+
+E' importante sottolineare che, in base al livello chiamante, anche i dati firmati variano.
+
+Se la chiamata è fatta dal blocco \textit{Facilities} \cite{facilities-security} allora all'interno del campo \texttt{tbs\_message} di \texttt{SF-SIGN.request} (SF - Security Facilities interface) è inserito, come indicato in \cite{signed-data}, il PDU ricevuto dal livello superiore e quindi il messaggio generato a livello applicativo (sia esso CAM, DENM o altro).
+
+Se invece la sicurezza è delegata ad un livello inferiore \textit{Networking \& Transport} allora la firma copre diversi altri parametri: andando ad analizzare il protocollo di rete \textit{GeoNetworking} \cite{geonet}, indicato in \cite[Sez. 6.2.3]{its-architecture} si osserva come il valore del parametro \texttt{itsGnSecurity} del protocollo definisca l'attivazione o meno della sicurezza a questo livello.
+
+Se il parametro risulta \textit{enabled} allora il blocco effettua una chiamata, \texttt{SF-SIGN.request}, con però non piu solo il messaggio di livello applicativo. 
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/Context/nt-message-signed.png}
+    \caption{Struttura messaggio firmato. \cite{geonet}}
+    \label{fig:ntms}
+\end{figure}
+
+I campi firmati risultano i seguenti [\figurename~\ref{fig:ntms}]:
+\begin{itemize}
+    \item \textbf{Messaggio del livello applicativo}: contenuto nell'\textit{Optional Payload} (messaggi CAM o DENM ad esempio).
+    \item \textbf{Common Header}: parametri base come il tipo di pacchetto e la durata di vita massima.
+    \item \textbf{Extended Header}: contiene, tra i vari campi, il vettore posizione della sorgente del messaggio, il \textit{sequence number} e \texttt{GN\_ADDR}. \texttt{GN\_ADDR} contiene l'identificativo univoco a livello di protocollo di rete in cui la sezione MID corrisponde ai 48 bit del MAC address.
+\end{itemize}
+
+
+
+\subsubsection{Struttura Firma}
+La definizione della struttura dati che contiene un oggetto autenticato è descritta all'interno del \textit{Technical Specification} TS 103 097 V2.1.1 \cite{signed-data}.
+
+Il security layer prende ciò che deve essere firmato e lo inserisce come payload all'interno della struttura dati \texttt{EtsiTs103097Data}, è importante sottolineare come quest'ultima non dipenda dalla tipologia di messaggio applicativo ricevuto. \texttt{EtsiTs103097Data} può essere implemementato in diversi modi, tra cui, \texttt{EtsiTs103097Data-Signed} (esistono varianti dove non c'è firma o con firma e cifratura): dopo aver firmato ciò che il componente esterno ha richiesto l'oggetto firmato viene inserito all'interno di un'altra struttura dati \texttt{SignedData}.
+
+\texttt{SignedData} a sua volta contiene due campi:
+\begin{itemize}
+    \item \texttt{hashId}: definisce l'algoritmo utilizzato per ottere l'hash del messaggio.
+    \item \texttt{tbsData}: a sua volta contiene aggrega strutture tra cui \texttt{data} che contiene il vero e proprio oggetto firmato.
+\end{itemize}
 
 
 
 \subsection{Platooning}
 \label{subsec:platoon}
+\mytodo{Valutare posizione capitolo, se lasciato in questa posizione va specificato l'utilizzo di questo scenario come esempio nelle parti di valutazione.}
+
 Il concetto di Platooning \cite[Sez.~5.4.5]{its-applications} rappresenta uno stadio più avanzato di coordinamento cinematico all'interno di un insieme di veicoli, inglobando simultaneamente sia il \textbf{controllo longitudinale} che il \textbf{controllo laterale} (gestione automatizzata dello sterzo e della traiettoria); estende quindi il C-ACC che tipicamente lavora solo longitudinalmente (accelerazioni e frenate).
 
 Un Platoon [\figurename~\ref{fig:platoon-structure}] è una stringa di veicoli che procedono coordinandosi tra loro; non è più una semplice comunicazione con unico fine di aumentare la consapevolezza veicolare, ma un coordinamento diretto.
@@ -121,26 +198,20 @@ Un Platoon [\figurename~\ref{fig:platoon-structure}] è una stringa di veicoli c
 \begin{figure}[h!]
     \centering
     \includegraphics[width=0.85\textwidth]{images/Context/platoon-structure.png}
-    \caption{Struttura di un Platoon (Tratta da \cite{platoon-structure}).}
+    \caption{Struttura di un Platoon.}
     \label{fig:platoon-structure}
 \end{figure}
 
-L'obiettivo del Platooning è quello di ridurre la distanza tra i veicoli permettendo di gestire frentate ed accelerazioni in modo simultaneo, introducendo significativi vantaggi; tra i principali benefici possiamo elencare:
-
-\begin{itemize}
-    \item \textbf{Maggiore efficienza energetica e risparmio di carburante.}
-    \item \textbf{Diminuzione della congestione stradale}: la sincronizzazione tra veicoli permette di ottimizzare la capacità della carreggiata, aumentando la densità di mezzi che possono transitare in modo sicuro nello stesso segmento di rete. Permette in oltre di ridurre la congestione in orari di picco.
-    \item \textbf{Migliore esperienza di guida in lunghi tragitti}: l'aggiungersi ad un Platoon una volta che ci si è immessi in autostrada renderebbe la supervisione del veicolo prevalentemente passiva.
-\end{itemize}
+L'obiettivo del Platooning è quello di gestire in modo coordinato la velocità e la distanza tra i veicoli.
 
 
 
 
 \section{Misbehavior}
 \label{sec:misbehavior}
-L'introduzione del concetto di \textit{Platoon} (Sottosezione~\ref{subsec:platoon}), e più in generale dei sistemi C-ITS, determina un fondamentale cambio di paradigma: le logiche decisionali a bordo veicolo non si basano più esclusivamente sui dati  rilevati dalla sensoristica locale, ma integrano le informazioni provenienti dall'esterno.
+L'introduzione dei sistemi C-ITS, determina un fondamentale cambio di paradigma: le logiche decisionali a bordo veicolo non si basano più esclusivamente su dati rilevati dalla sensoristica locale, ma integrano le informazioni provenienti dall'esterno.
 
-Sebbene tale approccio cooperativo apporti un incremento sostanziale in termini di sicurezza stradale ed efficienza (sia logistica che energetica), esso introduce al contempo una criticità: la dipendenza intrinseca dalla veridicità e dall'integrità dei dati scambiati all'interno della rete.
+Sebbene tale approccio cooperativo presenti svariati vantaggi, esso introduce al contempo una criticità: la dipendenza intrinseca dalla veridicità e dall'integrità dei dati scambiati all'interno della rete.
 
 Di conseguenza, oltre alle minacce di sicurezza informatica tradizionali — quali \textit{Jamming}, \textit{Data Injection}, \textit{Sensor Manipulation} o l'eventuale compromissione delle chiavi crittografiche — emerge un'ulteriore possibile rischio. Si tratta dello scenario in cui un attore della rete, pur essendo in possesso di credenziali valide, rappresenta una minaccia, comunicando dati anomali, falsificati o distorti in modo casuale o sistematico.
 
@@ -212,8 +283,7 @@ Il lavoro di questa tesi si concentra unicamente su due categorie di attacchi: \
 
 \subsection{MDS}
 \label{subsec:mds}
-\mytodo{citazione articolo mds}
-Il \textit{Misbehavior Detection System} (MDS) descritto all'interno dell'articolo [da citare] è stato progettato per rilevare misbehavior all'interno di platoon di veicoli.
+Il \textit{Misbehavior Detection System} (MDS) descritto all'interno dell'articolo \cite{mds} è stato progettato per rilevare misbehavior all'interno di platoon di veicoli.
 
 \begin{figure}[h!]
 \centering
@@ -226,7 +296,7 @@ Osservando l'architettura dell'MDS [\figurename~\ref{fig:mds-architecture}] si e
 
 Essi restituiscono una valutazione sulla natura del CAM ricevuto ($\Lambda_{\mathrm{A}}$ e $\Lambda_{\mathrm{R}}$) assieme ai livelli di confidenza della stessa ($\nu_{\mathrm{A}}$ e $\nu_{\mathrm{R}}$).
 
-I risultati vengono poi uniti dal \textbf{Decider} tramite la seguente legge [sez 3.2 dell'articolo da citare] basata sul modello \textit{Confidence-based Score Fusion (CSF)}:
+I risultati vengono poi uniti dal \textbf{Decider} tramite la seguente legge \cite[Sez. 3.2]{mds} basata sul modello \textit{Confidence-based Score Fusion (CSF)}:
 
 \begin{equation}
 \begin{aligned}
