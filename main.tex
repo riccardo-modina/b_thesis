@@ -20,9 +20,11 @@
 % pacchetto per inserire formule
 \usepackage{amsmath}
 
-% \usepackage[italian]{babel}
+\usepackage[italian]{babel}
 \usepackage[capitalise]{cleveref}
-\crefname{section}{Sect.}{Sect.}
+\crefname{section}{Sez.}{Sez.}
+\crefname{subsection}{Sottosez.}{Sottosez.}
+\crefname{codeblock}{Cod.}{Cod.}
 \crefname{figure}{Fig.}{Fig.}
 \crefname{table}{Tab.}{Tab.}
 \crefname{equation}{Eq.}{Eq.}
@@ -51,21 +53,39 @@
 % comando nuovo per aggiungere todo personali, bianco
 \newcommand{\mytodo}[1]{\todo[backgroundcolor=white, linecolor=gray, bordercolor=gray]{#1}}
 
-% con il comando \lstinputlistings{file.txt} si può inserire codice nel testo
-\lstset{
-language=Matlab,
-breaklines=true,
-showstringspaces=false,
-backgroundcolor = \color{light-gray},
-basicstyle=\fontsize{8}{8}\selectfont\ttfamily,
-tabsize=4,
-numbers=left,
-commentstyle = \color{blue},
-keywordstyle = \color{red},
-stringstyle = \color{codegreen},
-rulecolor = \color{black},
-captionpos=b
+% minted per gestione blocchi di codice
+% Pacchetto per i codici e gestione didascalie multipagina
+\usepackage{minted}
+\usepackage{caption}
+\DeclareCaptionType{codeblock}[Codice][Elenco dei codici]
+\usemintedstyle{vs} 
+\setminted{
+    frame=lines,
+    framesep=2mm,
+    baselinestretch=1.2,
+    fontsize=\footnotesize,
+    linenos=true,
+    breaklines=true,      
+    breakanywhere=true,   
+    xleftmargin=0mm,      
+    xrightmargin=0mm 
 }
+
+% con il comando \lstinputlistings{file.txt} si può inserire codice nel testo
+% \lstset{
+% language=Matlab,
+% breaklines=true,
+% showstringspaces=false,
+% backgroundcolor = \color{light-gray},
+% basicstyle=\fontsize{8}{8}\selectfont\ttfamily,
+% tabsize=4,
+% numbers=left,
+% commentstyle = \color{blue},
+% keywordstyle = \color{red},
+% stringstyle = \color{codegreen},
+% rulecolor = \color{black},
+% captionpos=b
+% }
 
 \usepackage[backend=biber,style=ieee,doi=false,isbn=false,mincitenames=1,maxcitenames=4]{biblatex}
 \DeclareFieldFormat{sentencecase}{#1} % never apply sentence casing, even if bibtex field is unprotected
@@ -91,11 +111,14 @@ captionpos=b
 \usepackage{booktabs} 
 \usepackage{array}
 
+% pacchetto per gestione svg
+\usepackage{svg}
+
 % le prossime sezioni (escluso DOCUMENT) possono essere inseriti o tolti a seconda di come piace di più esteticamente la tesi (o a seconda delle indicazioni del relatore)
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%CHAPTER%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage{titlesec}
-\titleformat{\chapter}{\normalfont\fontsize{18}{27}\bfseries}{\thechapter}{1.5em}{}
+\titleformat{\chapter}[display]{\normalfont\fontsize{18}{27}\bfseries}{\chaptername\ \thechapter}{0.5ex}{}
 \titlespacing*{\chapter}{0pt}{5.5ex plus 1ex minus .2ex}{5.3ex plus .2ex}
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%SECTION%%%%%%%%%%%%%%%%%%%%%%%%%%%

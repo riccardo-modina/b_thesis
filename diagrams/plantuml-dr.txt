@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundcolor #FFFFFF
+
+
+hide stereotypes
+
+skinparam rectangle {
+    BackgroundColor #FFFFFF
+    BorderColor #444444
+    FontColor #000000
+    RoundCorner 15
+}
+
+skinparam rectangle<<nuovo>> {
+    BackgroundColor #F9EBEF
+    BorderColor #A68D93
+}
+
+skinparam interface {
+    BackgroundColor #000000
+    BorderColor #000000
+}
+
+() " " as pallino 
+rectangle "Replica bit a bit" as bitabit
+rectangle "Replica di dati\nNUOVO messaggio" as nuovomessaggio <<nuovo>>
+
+pallino -left-> bitabit
+pallino -right-> nuovomessaggio
+
+rectangle "Replica di messaggi di altri veicoli" as altri
+rectangle "Spoofing" as spoofing_altri
+rectangle "Replica Casuale" as casuale_altri
+rectangle "Malfunzionamento\nHardware" as hw_altri
+rectangle "Malfunzionamento\nSoftware" as sw_altri
+
+bitabit -down---> altri
+altri -down-> spoofing_altri
+altri -down-> casuale_altri
+casuale_altri --> hw_altri
+casuale_altri --> sw_altri
+
+rectangle "Replica di messaggi propri" as propri
+rectangle "Replica Casuale" as casuale_propri
+rectangle "Spoofing" as spoofing_propri
+rectangle "Malfunzionamento\nHardware" as hw_propri
+rectangle "Malfunzionamento\nSoftware" as sw_propri
+
+bitabit -down---> propri
+propri -down-> spoofing_propri
+propri -down-> casuale_propri
+casuale_propri --> hw_propri
+casuale_propri --> sw_propri
+
+
+' --- RAMO DESTRO ---
+rectangle "Dati propri" as datipropri <<nuovo>>
+rectangle "Dati presi da\nmessaggi ricevuti" as datiricevuti <<nuovo>>
+
+nuovomessaggio --> datipropri
+nuovomessaggio --> datiricevuti
+
+@enduml

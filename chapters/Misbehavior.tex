@@ -1,0 +1,133 @@
+L'introduzione dei sistemi C-ITS e più in generale di architetture di rete VANETs determina un fondamentale cambio di paradigma: le logiche decisionali a bordo veicolo non si basano più esclusivamente su dati rilevati dalla sensoristica locale, ma integrano le informazioni provenienti dall'esterno.
+
+Sebbene tale approccio cooperativo presenti svariati vantaggi, esso introduce al contempo una criticità: la dipendenza intrinseca dalla veridicità e dall'integrità dei dati scambiati all'interno della rete.
+
+Di conseguenza, oltre alle minacce di sicurezza informatica tradizionali — quali \textit{Jamming}, \textit{Data Injection}, \textit{Sensor Manipulation} o l'eventuale compromissione delle chiavi crittografiche — emerge un'ulteriore possibile rischio. Si tratta dello scenario in cui un attore della rete, pur essendo in possesso di credenziali valide, rappresenta una minaccia, comunicando dati anomali, falsificati o distorti in modo casuale o sistematico.
+
+Questo specifico problema di sicurezza viene definito, \textbf{Misbehavior} \cite{misbe-analysis}.
+
+La presenza di questo pericolo porta naturalmente alla ricerca di sistemi per il rilevamento di comportamenti anomali nella rete: \textit{Misbehavior Detection Systems}. 
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=1\textwidth]{images/MDS/tassonomia-md.pdf}
+\caption{Tassonomia sistemi di Misbehavior Detection.}
+\label{fig:tassonomia-md}
+\end{figure}
+
+I sistemi che possono essere realizzati, come indicato in \cref{fig:tassonomia-md}, rientrano in due macro-categorie:
+
+\begin{itemize}
+    \item \textbf{Orientati ai nodi}: sono focalizzati sul comportamento del nodo della rete e non sulle singole informazioni che esso trasmette. Per questo motivo, risulta fondamentale la presenza di un robusto sistema per la gestione dell'identità (ad esempio PKI). Si dividono in: 
+        \begin{itemize}
+            \item Comportamentali: si cerca di derivare metriche dal comportamento di un nodo in rete (ad esempio la frequenza di invio dei messaggi), per poter valutare quanto correttamente esso stia agendo.
+            \item Basati sulla fiducia: si utilizza lo storico del comportamento del nodo per dedurre la probabilità che esso agisca o meno in modo anomalo.
+        \end{itemize}
+    \item \textbf{Orientati ai dati}: viene effettuata una valutazione diretta sul contenuto del messaggio scambiato. Si dividono in:
+        \begin{itemize}
+            \item Coerenza: si confrontano i dati provenienti da diverse fonti. A esempio coerenza temporale oppure si cerca di considerare più valida un'informazione che viene trasmessa e confermata da più veicoli vicini, se un veicolo riporta un ingorgo mentre tutti gli altri indicano un flusso libero, il primo veicolo potrebbe essere soggetto ad un comportamento anomalo.
+            \item Coerenza cinematica: si valuta se un veicolo può davvero trovarsi nello stato fisico che dichiara, verificando che i dati non violino le leggi della fisica (ad esempio, una velocità di 700 km/h risulterebbe altamente improbabile); è importante sottolineare però che potrebbero esserci casi limite che indicano comportamenti realmente in corso.
+        \end{itemize}
+\end{itemize}
+
+
+
+\section{Dataset VeReMi}
+\label{sec:veremi}
+Per andare a lavorare ed effettuare analisi in merito a Misbehavior è stato utilizzato il dataset \textit{VeReMi} (\textit{Vehicular Reference Misbehavior} Dataset), sviluppato dall'Università di Ulm e concepito specificamente per la valutazione di meccanismi di \textit{Misbehavior Detection} in reti veicolari (VANETs).
+
+Il dataset è strutturato in tre versioni distinte; successivamente tratteremo solo della prima (VeReMi 2018 \cite{van2018veremi}) e della seconda (VeReMi Extension 2020 \cite{veremi-extension}). La prima release è basata su simulazioni (parametri indicati nella Tabella \cref{tab:veremi_parameters}) all'interno dello scenario \textit{LuST (Luxembourg SUMO Traffic Scenario)}: utilizzato per replicare una configurazione di mobilità realistica basata sul traffico di una parte della città di Lussemburgo, coprendo un'area di 1,61~$\text{km}^2$ con una densità di picco pari a 67,4~veicoli/$\text{km}^2$.
+
+\begin{table}[htbp]
+    \centering
+    \resizebox{\textwidth}{!}{
+    \begin{tabular}{lll}
+        \toprule
+        \textbf{Parametro} & \textbf{Valore} & \textbf{Note} \\
+        \midrule
+        Mobilità & SUMO LuST (DUA static) &  \\
+        Inizio simulazione & (3,5,7)h & Controlla la densità \\
+        Durata simulazione & 100s &  \\
+        Probabilità attaccante & (0,1, 0,2, 0,3) & Attaccante con questa probabilità \\
+        Area di simulazione & 2300,5400-6300,6300 & Vari tipi di strada \\
+        Modello interferenza segnale & Two-Ray Interference & Default di VEINS \\
+        Schermatura ostacoli & Simple & Default di VEINS \\
+        Fading & Jakes & Default di VEINS \\
+        Shadowing & Log-Normal & Default di VEINS \\
+        Implementazione MAC & 802.11p & Default di VEINS \\
+        Rumore termico & -110dbm & Default di VEINS \\
+        Potenza di trasmissione & 20mW & Default di VEINS \\
+        Bit rate & 6Mbps & Default di VEINS (migliore ricezione) \\
+        Sensibilità & -89dBm & Default di VEINS \\
+        Modello antenna & Monopole on roof & Default di VEINS \\
+        Frequenza di beaconing & 1Hz & Default di VEINS \\
+        \bottomrule
+    \end{tabular}
+    }
+ \caption{Parametri di simulazione della prima versione del dataset VeReMi.}
+ \label{tab:veremi_parameters}
+\end{table}
+
+I framework precedentemente descritti [\cref{sec:sim-env}] sono stati utilizzati per la generazione del dataset. In particolare: VEINS, OMNeT++ per la simulazione ad eventi discreti e SUMO per la simulazione veicolare.
+
+Il dataset è strutturato in log di messaggi in formato JSON generati da ciascun veicolo, distinti principalmente in due due tipologie: i dati GPS locali del veicolo stesso (\textit{type 2} strutturano quella che è la \textit{Ground Truth}) ed i messaggi BSM (\textit{Basic Safety Message}) ricevuti dai veicoli circostanti (\textit{type 3}).
+
+La versione Extension del dataset introduce simulazioni distribuite in due finestre temporali critiche: la fascia 7:00--9:00 (alta densità veicolare) e la fascia 14:00--16:00 (bassa densità veicolare), oltre che uno scenario di 24 ore; la percentuale di veicoli malevoli è fissa ed impostata al 30\%. 
+
+Questa nuova release comprende 19 tipologie di malfunzionamenti, anomalie o attacchi:
+
+\begin{itemize}
+    \item \textbf{Time-related}: \textit{Delayed Messages}.
+    \item \textbf{Position-related}: \textit{Constant Position}, \textit{Random Position}, \textit{Constant Position Offset}, \textit{Random Position Offset}.
+    \item \textbf{Speed-related}: \textit{Constant Speed}, \textit{Random Speed}, \textit{Constant Speed Offset}, \textit{Random Speed Offset}.
+    \item \textbf{Network-related}: \textit{DoS Attack}, \textit{DoS Random}.
+    \item \textbf{Replay-based}: \textit{Data Replay}, \textit{Disruptive Attack}.
+    \item \textbf{Identity-related}: \textit{Traffic Congestion Sybil}, \textit{DoS Random Sybil}, \textit{Data Replay Sybil}, \textit{DoS Disruptive Sybil}.
+    \item \textbf{Multi-parameter}: \textit{Eventual Stop}.
+\end{itemize}
+
+
+I lavori di misbehavior detection presentati successivamente (MDS) in questa tesi sono basati su un sottoinsieme di essi: malfunzionamenti relativi a posizione (\textit{Constant, Random e Random Offset}), velocità (\textit{Random e Random Offset}), \textit{Eventual Stop} ed attacchi di replay di informazioni (\textit{Data Replay, Disruptive}).
+
+Il lavoro di questa tesi si concentra unicamente su due categorie di attacchi: \textit{Data Replay e Disruptive}.
+
+
+
+
+\section{Misbehavior Detection System (MDS)}
+\label{sec:mds}
+Il \textit{Misbehavior Detection System} (MDS) descritto all'interno dell'articolo \cite{mds} è stato progettato per rilevare misbehavior all'interno di platoon di veicoli.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.4\textwidth]{images/MDS/mds-architecture.png}
+\caption{Architettura del sistema MDS. {\footnotesize Riprodotta da \cite{mds} con il permesso degli autori, Copyright 2026 Computer Communications, Elsevier.}}
+\label{fig:mds-architecture}
+\end{figure}
+
+Come rappresentato in \cref{fig:mds-architecture}, ogni CAM ricevuto viene pre-elaborato per poi essere analizzato in parallelo da due componenti principali: \textbf{AI\_MDS} e \textbf{Rule\_MDS} esaminando il contenuto del messaggio corrente confrontandolo, mediante una finestra temporale scorrevole, con i quattro messaggi precedentemente inviati dallo stesso mittente.
+
+Il componente Rule\_MDS valuta la plausibilità fisica del CAM confrontandolo con il messaggio immediatamente precedente ricevuto dallo stesso veicolo. Il modulo utilizza i dati cinematici del primo messaggio, oltre la differenza temporale tra i due, per stimare i valori attesi di posizione, velocità e variazione di accelerazione (\textit{jerk}) nel secondo. Al termine del confronto, viene emesso un verdetto binario $\Lambda_{\mathrm{R}}$ (genuino o anomalo) e viene calcolato il rispettivo livello di confidenza $\nu_{\mathrm{R}}$ tramite una funzione di plausibilità trapezoidale definita tra un limite inferiore (LB, \textit{Lower Bound}) ed uno superiore (UB, \textit{Upper Bound}).
+
+L'AI\_MDS sfrutta invece un modello di Deep Learning per valutare la coerenza del flusso di messaggi. A differenza del Rule\_MDS, l'AI-MDS non si limita ad una classificazione binaria $\Lambda_{\mathrm{A}}$, ma è in grado di associare il messaggio ad una specifica tipologia di attacco tra quelle considerate. La confidenza $\nu_{\mathrm{A}}$ di tale classificazione viene stimata attraverso simulazioni Monte Carlo, applicando la tecnica di \textit{Dropout} stocastico in fase di inferenza per disattivare casualmente i neuroni della rete e quindi ottenere più valutazioni dal modello.
+
+Gli output generati dai due componenti consistono quindi in una classificazione sulla natura del CAM ($\Lambda_{\mathrm{A}}$ e $\Lambda_{\mathrm{R}}$) con i  rispettivi punteggi di confidenza ($\nu_{\mathrm{A}}$ e $\nu_{\mathrm{R}}$).
+
+Queste valutazioni vengono infine combinate dal modulo \textbf{Decider} applicando la metodologia \textit{Confidence-based Score Fusion} (CSF) definita dalla seguente legge \cite[Sez. 3.2]{mds}:
+
+\begin{equation}
+\begin{aligned}
+    s_d &= \nu_{\mathrm{R}} \cdot (2\Lambda_{\mathrm{R}} - 1) + \nu_{\mathrm{A}} \cdot (2\Lambda_{\mathrm{A}} - 1) \\
+    \Lambda_{\mathrm{D}} &= \mathrm{sign}[s_d]
+\end{aligned}
+\end{equation}
+
+dove la funzione del segno $\mathrm{sign}[s_d]$ è progettata per restituire $1$ (CAM anomalo) se l'argomento è $\ge 0$, e $0$ (CAM genuino) in caso contrario. 
+
+La legge permette, oltre che la produzione del verdetto in caso di risposte concordi, di ottenere una valutazione anche nel caso in cui gli output dei due componenti differiscano: in tale caso viene selezionato il verdetto con il livello di confidenza maggiore.
+
+Nel caso in cui $\Lambda_{\mathrm{R}}$ o $\Lambda_{\mathrm{A}}$ risultino indecisi la decisione viene affida esclusivamente al verdetto disponibile, ovvero si assume una confidenza pari a $0$ da parte dell'MDS (Rule o AI) che non ha classificato il messaggio.
+
+
+
+

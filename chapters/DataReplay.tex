@@ -1,17 +1,96 @@
+Tra le diverse tipologie di misbehavior citate in precedenza \cref{sec:veremi} la classe di comportamenti anomali \textbf{Replay-Based} (\textit{Data Replay} e \textit{Disruptive}) rappresenta una delle categorie più complesse da identificare. 
+
+Anomalie \textit{Replay-Based} consistono, non in un'alterazione del contenuto o della firma dei pacchetti — che rimangono validi ed autentici — ma in una riproduzione di dati legittimi catturati, o già invitati, in precedenza al fine di alterare la percezione della realtà degli altri veicoli.
+
 \section{Tassonomia}
-Immagine e spiegazione della tassonomia di Data Replay
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=1\textwidth]{images/DataReplay/tassonomia_data_replay.png}
+\includegraphics[width=1\textwidth]{images/DataReplay/tassonomia-data-replay.pdf}
 \caption{Tassonomia Data Replay}
-\label{fig:tassonomia_data_replay}
+\label{fig:tassonomia-data-replay}
 \end{figure}
 
-Descrizione immagine
+La tassonomia proposta in \cref{fig:tassonomia-data-replay} divide i comportamenti anomali \textit{Replay-Based} in due categorie principali, differenziate in base alle modalità operative con cui avviene la replica:
 
+\begin{itemize}
+    \item \textbf{Replica bit a bit}: In questo scenario, il messaggio originario viene riprodotto identico rispetto a quello ricevuto/inviato; rimangono inalterati quindi non solo il payload, ma anche gli header, i timestamp e le autenticazioni originarie. Si suddivide a sua volta in due sottocategorie in base alla sorgente del messaggio clonato:
+    \begin{itemize}
+        \item \textbf{Replica di messaggi di altri veicoli}: Consiste nella ritrasmissione di messaggi generati da altri nodi della rete, dopo averli ricevuti o intercettati. Può essere sia un comportamento malevolo che casuale:
+        \begin{itemize}
+            \item \textbf{Spoofing}: Un attore malevolo (\textit{attacker}) replica volontariamente i messaggi legittimi di un veicolo in un momento successivo.
+            \item \textbf{Replica Casuale}: Una ritrasmissione non intenzionale del messaggio, la cui causa è  legata a malfunzionamenti harware o software del veicolo.
+        \end{itemize}
+        
+        \item \textbf{Replica di messaggi propri}: Si verifica quando un nodo ritrasmette un proprio messaggio precedentemente inviato. Analogamente al caso precedente, le cause possono essere di natura sistematica (attaccchi - spoofing ad esempio) oppure casuale (malfunzionamento hardware o software).
+    \end{itemize}
+    
+    \item \textbf{Replica di dati in un NUOVO messaggio}: 
+    A differenza della replica bit a bit, in questo caso il comportamento si colloca a livello applicativo. L'attore che esegue la riproduzione non clona l'intero messaggio esattamente come ricevuto/inviato, bensì estrae le informazioni contenute nel payload (ad esempio posizione, velocità, accelerazione e direzione) e le inserisce all'interno di un messaggio nuovo, regolarmente firmato e corretto dal punto di vista del protocollo (timestamp, ID sequenziale). Ciò rende questa tipologia di anomalia molto più complessa da rilevare poichè il messaggio è genuino in ogni sua parte ad eccezzione della semantica dei dati. Le sorgenti dei dati replicati si distinguono in:
+    
+    \begin{itemize}
+        \item \textbf{Dati propri}: Il veicolo genera un nuovo messaggio inserendovi all'interno vecchie informazioni già inviate. 
+        \item \textbf{Dati presi da messaggi ricevuti}: Il nodo intercetta i dati contenuti nei messaggi che esso riceve e li riutilizza all'interno delle proprie comunicazioni.
+    \end{itemize}
+\end{itemize}
+
+Il lavoro presentato di seguito, per la parte di analisi live con Plexe tratterà unicamente di messaggi generati con dati replicati.
+L'analisi offline del dataset VeReMi invece tratta repliche di informazioni contenute in messaggi ricevuti da altri.
 
 \section{Data Replay VeReMi}
-Come sono realizzati attacchi di DataReplay in VeReMi
+All'interno del dataset VeReMi, come già citato in precedenza in \cref{sec:veremi}, i comportamenti \textit{Replay-Based} sono divisi un due categorie differenziate dal criterio di selezione del nodo target da clonare: \textit{Disruptive} e \textit{Data Replay}.
+
+\begin{itemize}
+    \item \textit{Disruptive}: ad ogni singolo \textit{step} della simulazione, il sistema seleziona in modo casuale un veicolo del quale clonare il messaggio.
+    \item \textit{Data Replay}: viene adottato invece un approccio statico lungo l'intera simulazione. In questo scenario il veicolo del quale replicare i dati viene stabilito nella fase di inizializzazione della simulazione. Una volta stabilito tale target, esso non viene mai modificato per l'intera durata del processo.
+\end{itemize}
+
+
+
 \section{Data Replay in Plexe}
-Come sono realizzati attacchi di DataReplay in plexe, quindi su che ramo dell'albero della tassonomia si concentra il mio lavoro
+All'interno di Plexe l'implementazione di attacchi \textit{Data Replay} si trova all'interno di \texttt{MisbeProtocol} [\cref{code:att-cam}] l'applicazione con cui è equipaggiato il veicolo malevolo. Osservando il codice è chiaro che esso non esegue un inoltro diretto del pacchetto originale intercettato, ma al contrario, il sistema istanzia un oggetto di tipo \texttt{PlatooningBeacon} i cui campi relativi alle informazioni cinematiche contengono i dati che si intende replicare.
+
+\begin{codeblock}[h!]
+    \begin{minted}{cpp}
+        PlatooningBeacon* pkt = new PlatooningBeacon();
+        pkt->setVehicleId(myId); // VehicleID = ID attaccante
+        ...
+        pkt->setPositionX(attackData.positionX); // Esempio copia posizione
+        ...
+        pkt->setTime(data.time); // Timestamp corrente attaccante 
+    \end{minted}
+    \caption{Creazione CAM di attacco in \texttt{MisbeProtocol.cc}}
+    \label{code:att-cam}
+\end{codeblock}
+
+\`E importante sottolineare che l'istanziamento di un nuovo oggetto \texttt{PlatooningBeacon} comporti la creazione di un nuovo messaggio: la classe \texttt{PlatooningBeacon} infatti, eredita direttamente dalle librerie di comunicazione base di OMNeT++. 
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.4\textwidth]{images/DataReplay/class-plexe.pdf}
+\caption{Diagramma delle classi \texttt{PlatooningBeacon}.}
+\label{fig:class-platooning}
+\end{figure}
+
+Nello specifico [\cref{fig:class-platooning}], essa è un'estensione di \texttt{omnetpp::cPacket}, la quale a sua volta deriva dalla classe base \texttt{cMessage}.
+
+\begin{codeblock}[h!]
+    \begin{minted}{cpp}
+        ...
+        // static members of cMessage
+        msgid_t cMessage::nextMessageId = 0;
+        
+        ...
+        
+        cMessage::cMessage(const cMessage& msg) : cEvent(msg)
+        {
+            messageId = nextMessageId++;
+        }
+    \end{minted}
+    \caption{Incremento MessageId in \texttt{cMessage.cc}}
+    \label{code:cmessage-messageid}
+\end{codeblock}
+
+All'atto dell'allocazione di ogni singolo messaggio (o sottoclasse), descritto in \cref{code:cmessage-messageid}, il simulatore associa \texttt{messageId} ed incrementa \texttt{nextMessageId} che essendo statico risulta condiviso tra ogni oggetto di tipo cMessasage.
+
+

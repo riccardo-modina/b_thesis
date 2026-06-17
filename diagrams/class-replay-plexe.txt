@@ -1,0 +1,24 @@
+@startuml
+!option handwritten false
+skinparam class {
+    BackgroundColor white
+    ArrowColor Black
+    BorderColor Black
+}
+
+class cMessage {
+    + {static} msgid_t nextMessageId
+    - msgid_t messageId
+    + cMessage(const cMessage& msg)
+}
+
+class cPacket {
+}
+
+class PlatooningBeacon {
+}
+
+cMessage <|-- cPacket
+cPacket <|-- PlatooningBeacon
+
+@enduml

@@ -20,7 +20,7 @@ Automated vehicle cannot be autonomous, they need to be assisted by the road inf
 
 Il paradigma C-ITS propone dunque un approccio collaborativo: l'obiettivo non è l'isolamento decisionale del mezzo, bensì la sua integrazione all'interno di una rete cooperativa in cui veicoli ed infrastrutture stradali scambiano informazioni, permettendo, in ultimo luogo, di andare ad escludere l'errore umano nella gestione della sicurezza.
 
-C-ITS è realizzata attraverso la condivisione real time di messaggi (tra nodi dell'ecosistema stradale) permettendo quindi di estendere la zona di consapevolezza del veicolo, prima molto più ristretta. 
+C-ITS è realizzata, sull'architettura di rete VANET (\textit{Vehicular Ad-Hoc Networks}), attraverso la condivisione real time di messaggi (tra nodi dell'ecosistema stradale) permettendo quindi di estendere la zona di consapevolezza del veicolo, prima molto più ristretta. 
 Lo scambio di messaggi non è limitato ad una comunicazione V2V (\textit{Vehicle to Vehicle}) ma è estesa ad un più ampio gruppo di attori, tra cui:
 \begin{itemize}
     \item \textbf{RSU}: \textit{Road Side Unit}, unità fisse ai bordi della carreggiata che permettono di gestire comunicazioni tra veicoli o la trasmissione di informazioni utili alla viabilità (ad esempio la presenza di un cantiere).
@@ -55,7 +55,7 @@ La frequenza di generazione di un messaggio CAM è compresa tra 10 Hz (\textit{C
     \item \textbf{Cambi di stato bruschi}: frenate improvvise, curve etc.
     \item \textbf{Zone critiche}: In avvicinamento ad una intersezione la frequenza può essere aumentata per andare ad incrementare la probabilità di ricezione da parte di altri ITS-S.
 \end{itemize}
-E' importante sottolineare che nel caso di variazione di frequenza essa rimane costante per un determinato numero di invii, tornando successivamente ad una frequenza standard.
+\`E importante sottolineare che nel caso di variazione di frequenza essa rimane costante per un determinato numero di invii, tornando successivamente ad una frequenza standard.
 
 Per una corretta comunicazione ed interpretazione ogni CAM deve essere provvisto di un tempo di generazione, segue quindi la necessità di sincronizzazione temporale tra i vari attori di C-ITS.
 Il vincolo temporale non è solo sulla frequenza ma anche sul tempo di generazione del CAM stesso: tra l'evento che fa da trigger per la generazione del CAM e la ricezione dal livello di rete/trasporto del CAM generato devono passare al massimo 50ms.
@@ -63,11 +63,11 @@ Il vincolo temporale non è solo sulla frequenza ma anche sul tempo di generazio
 \begin{figure}[h!]
 \centering
 \includegraphics[width=1\textwidth]{images/Context/cam-structure.png}
-\caption{Struttura generale CAM}
+\caption{Struttura generale CAM. {\footnotesize Riprodotta da \cite{cam} con permesso, Copyright 2014 European Telecommunications Standards Institute.}}
 \label{fig:cam-structure}
 \end{figure}
 
-Un messaggio CAM è costituito da un ITS PDU (\textit{Protocol Data Unit}) Header e da un insieme di container che ne costituiscono il PDU payload.
+Un messaggio CAM [\cref{fig:cam-structure}] è costituito da un ITS PDU (\textit{Protocol Data Unit}) Header e da un insieme di container che ne costituiscono il PDU payload.
 Il PDU Header è un'intestazione comune a tutti i CAM che include informazioni quali la versione del protocollo, la tipologia di messaggio e l'identificativo univoco del nodo mittente (ITS-S ID).
 
 Il Payload invece contiene il \texttt{generationDeltaTime} necessario per la sincronizzazione temporale e il componente \texttt{camParameters} che contiene i container.
@@ -92,7 +92,7 @@ Un esempio di possibile sistema costruito grazie allo scambio di messaggi CAM è
 
 Differentemente dal classico ACC, C-ACC utilizza una comunicazione continua verso un veicolo target (TV, \textit{Target Vehicle}) che permette di regolare dinamicamente il time-gap sul TV, stabilizzandolo molto di più rispetto a ciò che può essere garantito in  mediante l'impiego dei soli sensori locali frontali.
 
-C-ACC non è limitato solo all'ascolto di CAMs del veicolo che lo precede ma anche di messagi provenienti da RSU (contenenti informazioni su limiti di velocità o altri dati per la guida), oltre che CAMs provenienti da veicoli antecedenti al TV [\figurename~\ref{fig:cacc}].
+C-ACC non è limitato solo all'ascolto di CAMs del veicolo che lo precede ma anche di messagi provenienti da RSU (contenenti informazioni su limiti di velocità o altri dati per la guida), oltre che CAMs provenienti da veicoli antecedenti al TV [\cref{fig:cacc}].
 
 \begin{figure}[h!]
 \centering
@@ -103,13 +103,13 @@ C-ACC non è limitato solo all'ascolto di CAMs del veicolo che lo precede ma anc
 
 
 \subsubsection{DENM}
-I messaggi DENM \cite{denm}, \textit{Decentralized Environmental Notification Message}, contengono informazioni relative ad un evento che potrebbe aver impatto sulla sicurezza della rete stradale, ad esempio: incidente, lavori sulla carreggiata oppure condizioni meteo avverse (\textit{elenco completo \cite[Tabella 9]{denm}}.
+I messaggi DENM \cite{denm}, \textit{Decentralized Environmental Notification Message}, contengono informazioni relative ad un evento che potrebbe aver impatto sulla sicurezza della rete stradale, ad esempio: incidente, lavori sulla carreggiata oppure condizioni meteo avverse (\textit{elenco completo \cite[Tabella 9]{denm}}).
 
 Il DEN (\textit{Decentralized Environmental Notification}) è l'applicazione di livello \textit{facilities} dello stack ITS che, implementando il protocollo DENM, permette la gestione di invio e ricezione di messaggi DENM.
 
 I DENM, differentemente dai CAM, vengono inoltrati dai vari ITS-S; l'inoltro non è infinito ma ci sono meccanismi come \textit{Keep-Alive Forwarding} che permettono una gestione della catena di inoltri dello stesso.
 
-Come per i messaggi CAM anche il DENM è costituito [\figurename~\ref{fig:denm-structure}] da un PDU Header e da un PDU Payload contenente un insieme di container.
+Come per i messaggi CAM anche il DENM è costituito [\cref{fig:denm-structure}] da un PDU Header e da un PDU Payload contenente un insieme di container.
 
 \begin{figure}[h!]
 \centering
@@ -125,32 +125,32 @@ I container contenuti nel payload sono i seguenti:
     \item \textbf{Management container}: informazioni sul DENM e sul relativo protocollo.
     \item \textbf{Situation container}: contiene le informazioni relative al tipo di evento rilevato.
     \item \textbf{Location container}: contiene le informazioni sulla posizione dell'evento e il riferimento geografico.
-    \item \textbf{A' la carte container}: informazioni aggiuntive non incluse nei precedenti container.
+    \item \textbf{\`A la carte container}: informazioni aggiuntive non incluse nei precedenti container.
 \end{itemize}
 
 
 \subsection{Autenticazione Messaggio}
 I messaggi scambiati all'interno di un sistema di C-ITS, per garantire una maggiore sicurezza di comunicazione, presentano delle parti autenticate.
 
-La firma, dettagliata successivamente, viene effettuata all'interno del modulo \textit{Security}, un blocco dell'architettura ITS [\figurename~\ref{fig:its-architecture}] che presenta un'interfaccia verso ogni altro blocco.
+La firma, dettagliata successivamente, viene effettuata all'interno del modulo \textit{Security}, un blocco dell'architettura ITS [\cref{fig:its-architecture}] che presenta un'interfaccia verso ogni altro blocco.
 
 \begin{figure}[h!]
     \centering
     \includegraphics[width=0.85\textwidth]{images/Context/its-architecture.png}
-    \caption{Architettura ITS. \cite{its-architecture}}
+    \caption{Architettura ITS. {\footnotesize Riprodotta da \cite{its-architecture} con permesso, Copyright 2010 European Telecommunications Standards Institute.}}
     \label{fig:its-architecture}
 \end{figure}
 
 \begin{figure}[h!]
     \centering
     \includegraphics[width=1\textwidth]{images/Context/message-flow.png}
-    \caption{Flusso del messaggio in uscita (sinistra) ed entrata (destra). \cite{network-security}}
+    \caption{Flusso del messaggio in uscita (sinistra) ed entrata (destra). {\footnotesize Riprodotta da \cite{network-security} con permesso, Copyright 2016 European Telecommunications Standards Institute.}}
     \label{fig:message-flow}
 \end{figure}
 
-Il flusso di un messaggio all'interno dello stack [\figurename~\ref{fig:message-flow}] attraversa i vari blocchi e più volte viene iterpellato il modulo di sicurezza. Quest'ultimo presenta diverse interfaccie con però una struttura comune; essa presenta diversi servizi tra cui \textit{SIGN} il quale firma ciò che viene richiesto in una struttura dati che certifica l'autenticazione.
+Il flusso di un messaggio all'interno dello stack [\cref{fig:message-flow}] attraversa i vari blocchi e più volte viene iterpellato il modulo di sicurezza. Quest'ultimo presenta diverse interfaccie con però una struttura comune; essa presenta diversi servizi tra cui \textit{SIGN} il quale firma ciò che viene richiesto in una struttura dati che certifica l'autenticazione.
 
-E' importante sottolineare che, in base al livello chiamante, anche i dati firmati variano.
+\`E importante sottolineare che, in base al livello chiamante, anche i dati firmati variano.
 
 Se la chiamata è fatta dal blocco \textit{Facilities} \cite{facilities-security} allora all'interno del campo \texttt{tbs\_message} di \texttt{SF-SIGN.request} (SF - Security Facilities interface) è inserito, come indicato in \cite{signed-data}, il PDU ricevuto dal livello superiore e quindi il messaggio generato a livello applicativo (sia esso CAM, DENM o altro).
 
@@ -161,11 +161,11 @@ Se il parametro risulta \textit{enabled} allora il blocco effettua una chiamata,
 \begin{figure}[h!]
     \centering
     \includegraphics[width=0.85\textwidth]{images/Context/nt-message-signed.png}
-    \caption{Struttura messaggio firmato. \cite{geonet}}
+    \caption{Struttura messaggio firmato. {\footnotesize Riprodotta da \cite{geonet} con permesso, Copyright ETSI 2019.}}
     \label{fig:ntms}
 \end{figure}
 
-I campi firmati risultano i seguenti [\figurename~\ref{fig:ntms}]:
+I campi firmati risultano i seguenti [\cref{fig:ntms}]:
 \begin{itemize}
     \item \textbf{Messaggio del livello applicativo}: contenuto nell'\textit{Optional Payload} (messaggi CAM o DENM ad esempio).
     \item \textbf{Common Header}: parametri base come il tipo di pacchetto e la durata di vita massima.
@@ -193,7 +193,7 @@ Il security layer prende ciò che deve essere firmato e lo inserisce come payloa
 
 Il concetto di Platooning \cite[Sez.~5.4.5]{its-applications} rappresenta uno stadio più avanzato di coordinamento cinematico all'interno di un insieme di veicoli, inglobando simultaneamente sia il \textbf{controllo longitudinale} che il \textbf{controllo laterale} (gestione automatizzata dello sterzo e della traiettoria); estende quindi il C-ACC che tipicamente lavora solo longitudinalmente (accelerazioni e frenate).
 
-Un Platoon [\figurename~\ref{fig:platoon-structure}] è una stringa di veicoli che procedono coordinandosi tra loro; non è più una semplice comunicazione con unico fine di aumentare la consapevolezza veicolare, ma un coordinamento diretto.
+Un Platoon [\cref{fig:platoon-structure}] è una stringa di veicoli che procedono coordinandosi tra loro; non è più una semplice comunicazione con unico fine di aumentare la consapevolezza veicolare, ma un coordinamento diretto.
 
 \begin{figure}[h!]
     \centering
@@ -203,117 +203,6 @@ Un Platoon [\figurename~\ref{fig:platoon-structure}] è una stringa di veicoli c
 \end{figure}
 
 L'obiettivo del Platooning è quello di gestire in modo coordinato la velocità e la distanza tra i veicoli.
-
-
-
-
-\section{Misbehavior}
-\label{sec:misbehavior}
-L'introduzione dei sistemi C-ITS, determina un fondamentale cambio di paradigma: le logiche decisionali a bordo veicolo non si basano più esclusivamente su dati rilevati dalla sensoristica locale, ma integrano le informazioni provenienti dall'esterno.
-
-Sebbene tale approccio cooperativo presenti svariati vantaggi, esso introduce al contempo una criticità: la dipendenza intrinseca dalla veridicità e dall'integrità dei dati scambiati all'interno della rete.
-
-Di conseguenza, oltre alle minacce di sicurezza informatica tradizionali — quali \textit{Jamming}, \textit{Data Injection}, \textit{Sensor Manipulation} o l'eventuale compromissione delle chiavi crittografiche — emerge un'ulteriore possibile rischio. Si tratta dello scenario in cui un attore della rete, pur essendo in possesso di credenziali valide, rappresenta una minaccia, comunicando dati anomali, falsificati o distorti in modo casuale o sistematico.
-
-Questo specifico problema di sicurezza viene definito, \textbf{Misbehavior}.
-
-
-
-\subsection{Dataset VeReMi}
-\label{subsec:veremi}
-Per andare a lavorare ed effettuare analisi in merito a Misbehavior è stato utilizzato il dataset \textit{VeReMi} (\textit{Vehicular Reference Misbehavior} Dataset), sviluppato dall'Università di Ulm e concepito specificamente per la valutazione di meccanismi di \textit{Misbehavior Detection} in reti veicolari (VANETs).
-
-Il dataset è strutturato in tre versioni distinte; successivamente tratteremo solo della prima (VeReMi 2018 \cite{van2018veremi}) e della seconda (VeReMi Extension 2020 \cite{veremi-extension}). La prima release è basata su simulazioni (parametri indicati nella Tabella ~\ref{tab:veremi_parameters}) all'interno dello scenario \textit{LuST (Luxembourg SUMO Traffic Scenario)}: utilizzato per replicare una configurazione di mobilità realistica basata sul traffico di una parte della città di Lussemburgo, coprendo un'area di 1,61~$\text{km}^2$ con una densità di picco pari a 67,4~veicoli/$\text{km}^2$.
-
-\begin{table}[htbp]
-    \centering
-    \resizebox{\textwidth}{!}{
-    \begin{tabular}{lll}
-        \toprule
-        \textbf{Parametro} & \textbf{Valore} & \textbf{Note} \\
-        \midrule
-        Mobilità & SUMO LuST (DUA static) &  \\
-        Inizio simulazione & (3,5,7)h & Controlla la densità \\
-        Durata simulazione & 100s &  \\
-        Probabilità attaccante & (0,1, 0,2, 0,3) & Attaccante con questa probabilità \\
-        Area di simulazione & 2300,5400-6300,6300 & Vari tipi di strada \\
-        Modello interferenza segnale & Two-Ray Interference & Default di VEINS \\
-        Schermatura ostacoli & Simple & Default di VEINS \\
-        Fading & Jakes & Default di VEINS \\
-        Shadowing & Log-Normal & Default di VEINS \\
-        Implementazione MAC & 802.11p & Default di VEINS \\
-        Rumore termico & -110dbm & Default di VEINS \\
-        Potenza di trasmissione & 20mW & Default di VEINS \\
-        Bit rate & 6Mbps & Default di VEINS (migliore ricezione) \\
-        Sensibilità & -89dBm & Default di VEINS \\
-        Modello antenna & Monopole on roof & Default di VEINS \\
-        Frequenza di beaconing & 1Hz & Default di VEINS \\
-        \bottomrule
-    \end{tabular}
-    }
- \caption{Parametri di simulazione della prima versione del dataset VeReMi.}
- \label{tab:veremi_parameters}
-\end{table}
-
-I framework utilizzati per la generazione del dataset sono: VEINS, OMNeT++ per la simulazione ad eventi discreti e SUMO per la simulazione veicolare.
-
-Il dataset è strutturato in log di messaggi in formato JSON generati da ciascun veicolo, distinti principalmente in due due tipologie: i dati GPS locali del veicolo stesso (\textit{type 2} strutturano quella che è la \textit{Ground Truth}) ed i messaggi BSM (\textit{Basic Safety Message}) ricevuti dai veicoli circostanti (\textit{type 3}).
-
-La versione Extension del dataset introduce simulazioni distribuite in due finestre temporali critiche: la fascia 7:00--9:00 (alta densità veicolare) e la fascia 14:00--16:00 (bassa densità veicolare), oltre che uno scenario di 24 ore; la percentuale di veicoli malevoli è fissa ed impostata al 30\%. 
-
-Questa nuova release comprende 19 tipologie di malfunzionamenti, anomalie o attacchi:
-
-\begin{itemize}
-    \item \textbf{Time-related}: \textit{Delayed Messages}.
-    \item \textbf{Position-related}: \textit{Constant Position}, \textit{Random Position}, \textit{Constant Position Offset}, \textit{Random Position Offset}.
-    \item \textbf{Speed-related}: \textit{Constant Speed}, \textit{Random Speed}, \textit{Constant Speed Offset}, \textit{Random Speed Offset}.
-    \item \textbf{Network-related}: \textit{DoS Attack}, \textit{DoS Random}.
-    \item \textbf{Replay-based}: \textit{Data Replay}, \textit{Disruptive Attack}.
-    \item \textbf{Identity-related}: \textit{Traffic Congestion Sybil}, \textit{DoS Random Sybil}, \textit{Data Replay Sybil}, \textit{DoS Disruptive Sybil}.
-    \item \textbf{Multi-parameter}: \textit{Eventual Stop}.
-\end{itemize}
-
-
-I lavori di misbehavior detection presentati successivamente (MDS) in questa tesi sono basati su un sottoinsieme di essi: malfunzionamenti relativi a posizione (\textit{Constant, Random e Random Offset}), velocità (\textit{Random e Random Offset}), \textit{Eventual Stop} ed attacchi di replay di informazioni (\textit{Data Replay, Disruptive}).
-
-Il lavoro di questa tesi si concentra unicamente su due categorie di attacchi: \textit{Data Replay e Disruptive}.
-
-
-
-
-\subsection{MDS}
-\label{subsec:mds}
-Il \textit{Misbehavior Detection System} (MDS) descritto all'interno dell'articolo \cite{mds} è stato progettato per rilevare misbehavior all'interno di platoon di veicoli.
-
-\begin{figure}[h!]
-\centering
-\includegraphics[width=0.4\textwidth]{images/Context/mds-architecture.png}
-\caption{Architettura MDS}
-\label{fig:mds-architecture}
-\end{figure}
-
-Osservando l'architettura dell'MDS [\figurename~\ref{fig:mds-architecture}] si evince come ogni CAM ricevuto viene processato per essere passato ai due componenti principali: \textbf{AI\_MDS} e \textbf{Rule\_MDS}.
-
-Essi restituiscono una valutazione sulla natura del CAM ricevuto ($\Lambda_{\mathrm{A}}$ e $\Lambda_{\mathrm{R}}$) assieme ai livelli di confidenza della stessa ($\nu_{\mathrm{A}}$ e $\nu_{\mathrm{R}}$).
-
-I risultati vengono poi uniti dal \textbf{Decider} tramite la seguente legge \cite[Sez. 3.2]{mds} basata sul modello \textit{Confidence-based Score Fusion (CSF)}:
-
-\begin{equation}
-\begin{aligned}
-    s_d &= \nu_{\mathrm{R}} \cdot (2\Lambda_{\mathrm{R}} - 1) + \nu_{\mathrm{A}} \cdot (2\Lambda_{\mathrm{A}} - 1) \\
-    \Lambda_{\mathrm{D}} &= \mathrm{sign}[s_d]
-\end{aligned}
-\end{equation}
-
-
-dove $\mathrm{sign}[]$ è una funzione che restituisce $1$ (CAM anomalo) se l'argomento è $\ge 0$ e $0$ (CAM autentico/genuino) altrimenti. 
-
-La legge permette oltre che dare il verdtto in caso di risposte concordi ma anche quando gli output dei due componenti differiscono: in tale caso seleziona il verdetto con il livello di confidenza maggiore.
-
-Nel caso in cui $\Lambda_{\mathrm{R}}$ o $\Lambda_{\mathrm{A}}$ siano indecisi la decisione si affida esclusivamente al verdetto disponibile, ovvero si assume una confidenza pari a $0$ da parte dell'MDS (Rule o AI) che non ha classificato il messaggio.
-
-
-
 
 
 \section{Ambienti di Simulazione}
@@ -355,13 +244,13 @@ L'esecuzione di una simulazione all'interno di SUMO richiede di la configurazion
 \label{subsec:veins}
 \textbf{Veins}~\cite{veins} (\textit{Vehicular in Network Simulation}) è un framework open-source di riferimento per la simulazione di reti di comunicazione wireless veicolari (\textit{Vehicular Ad-Hoc Networks}, VANET).
 
-Veins non agisce come entità isolata, ma fa parte di un'architettura complessa [\figurename~\ref{fig:veins-architecture}]; ogni simulazione infatti porta alla collaborazione dei dei due componenti descritti nelle sezioni precedenti: Veins viene eseguito all'interno di \textit{OMNeT++}, sezione~\ref{subsec:omnetpp}, per gestire la simulazione ad eventi discreti e \textit{SUMO}, sezione~\ref{subsec:sumo}, come simulatore del traffico stradale.
+Veins non agisce come entità isolata, ma fa parte di un'architettura complessa [\figurename~\ref{fig:veins-architecture}]; ogni simulazione infatti porta alla collaborazione dei dei due componenti descritti nelle sezioni precedenti: Veins viene eseguito all'interno di \textit{OMNeT++}, \cref{subsec:omnetpp}, per gestire la simulazione ad eventi discreti e \textit{SUMO}, \cref{subsec:sumo}, come simulatore del traffico stradale.
 
 
 \begin{figure}[h!]
 \centering
 \includegraphics[width=0.8\textwidth]{images/Context/veins-architecture.png}
-\caption{Architettura Veins}
+\caption{Architettura Veins. {\footnotesize Riprodotta da \cite{veins} con permesso degli autori, Copyright 2006--2025 Christoph Sommer.}}
 \label{fig:veins-architecture}
 \end{figure}
 

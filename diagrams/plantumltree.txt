@@ -1,0 +1,22 @@
+@startuml
+
+skinparam backgroundcolor #FFFFFF
+
+skinparam activity {
+    BackgroundColor #FFFFFF
+    BorderColor #444444
+    FontColor #000000
+}
+
+' Il pallino nero iniziale
+(*) -left-> "Orientato ai nodi"
+
+"Orientato ai nodi" --> "Comportamentale"
+"Orientato ai nodi" --> "Basato sulla fiducia"
+
+
+(*) -right-> "Orientato ai dati"
+"Orientato ai dati" --> "Coerenza tra veicoli"
+"Orientato ai dati" --> "Coerenza cinematica"
+
+@endum

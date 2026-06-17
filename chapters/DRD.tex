@@ -1,3 +1,21 @@
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.8\textwidth]{images/DRD/offline-performance.png}
+\caption{Precision, Recall e F1-Score valutate sul dataset VeReMi del MDS. {\footnotesize Riprodotta da \cite{mds} con il permesso degli autori, Copyright 2026 Computer Communications, Elsevier.}}
+\label{fig:veremi-mds-results}
+\end{figure}
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.8\textwidth]{images/DRD/live-performace.png}
+\caption{Istogramma del tasso di collisione in simulazioni con difesa attiva (blu) o disabilitata (rosso), platoon in isolamento. {\footnotesize Riprodotta da \cite{mds} con il permesso degli autori, Copyright 2026 Computer Communications, Elsevier.}}
+\label{fig:live-mds-results}
+\end{figure}
+
+I comportamenti di Data Replay, essendo quelli dove L'MDS \cref{sec:mds} ha comportato prestazioni meno efficaci, come è visibile in \cref{fig:veremi-mds-results} e \cref{fig:live-mds-results}, sono stati il focus del lavoro proposto in questa tesi. Di seguito è descritta la progettazione, lo sviluppo e la successiva validazione del sistema di \textit{Data Replay Detection} (DRD). L'obiettivo del modulo sviluppato consiste nell'identificazione delle anomalie di replicazione dati.
+
+
+
 \section{Architettura}
 \label{sec:arch}
 
@@ -12,4 +30,3 @@ Come è stato modificata la defense app di plexe per realizzare il DRD e fare l'
 \section{Risultati}
 \subsection{Risultati su Dataset VeReMi}
 \subsection{Risultati su simulazioni Plexe}
-

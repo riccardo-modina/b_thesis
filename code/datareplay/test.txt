@@ -1,0 +1,4 @@
+PlatooningBeacon* pkt = new PlatooningBeacon();
+pkt->setVehicleId(myId); // ID dell'attaccante che viene messo come sender
+pkt->setPositionX(attackData.positionX); // Ad esempio viene copiata la posizione
+pkt->setTime(data.time); // Timestamp corrente dell'attaccante 
