@@ -88,20 +88,6 @@ I container (che possono essere obbligatori o opzionali) contengono a loro volta
 \item \textbf{Extension Container} (Opzionale): consiste in una struttura che a sua volta contiene container di tipo \texttt{WrappedExtensionContainer}.
 \end{itemize}
 
-Un esempio di possibile sistema costruito grazie allo scambio di messaggi CAM è il C-ACC (\textit{Cooperative Adaptive Cruise Control} \cite[Sez.~5.2.3]{its-applications}).
-
-Differentemente dal classico ACC, C-ACC utilizza una comunicazione continua verso un veicolo target (TV, \textit{Target Vehicle}) che permette di regolare dinamicamente il time-gap sul TV, stabilizzandolo molto di più rispetto a ciò che può essere garantito in  mediante l'impiego dei soli sensori locali frontali.
-
-C-ACC non è limitato solo all'ascolto di CAMs del veicolo che lo precede ma anche di messagi provenienti da RSU (contenenti informazioni su limiti di velocità o altri dati per la guida), oltre che CAMs provenienti da veicoli antecedenti al TV [\cref{fig:cacc}].
-
-\begin{figure}[h!]
-\centering
-\includegraphics[width=1\textwidth]{images/Context/cacc.png}
-\caption{Scenario esteso utilizzo C-ACC}
-\label{fig:cacc}
-\end{figure}
-
-
 \subsubsection{DENM}
 I messaggi DENM \cite{denm}, \textit{Decentralized Environmental Notification Message}, contengono informazioni relative ad un evento che potrebbe aver impatto sulla sicurezza della rete stradale, ad esempio: incidente, lavori sulla carreggiata oppure condizioni meteo avverse (\textit{elenco completo \cite[Tabella 9]{denm}}).
 
@@ -185,24 +171,6 @@ Il security layer prende ciò che deve essere firmato e lo inserisce come payloa
     \item \texttt{tbsData}: a sua volta contiene aggrega strutture tra cui \texttt{data} che contiene il vero e proprio oggetto firmato.
 \end{itemize}
 
-
-
-\subsection{Platooning}
-\label{subsec:platoon}
-\mytodo{Valutare posizione capitolo, se lasciato in questa posizione va specificato l'utilizzo di questo scenario come esempio nelle parti di valutazione.}
-
-Il concetto di Platooning \cite[Sez.~5.4.5]{its-applications} rappresenta uno stadio più avanzato di coordinamento cinematico all'interno di un insieme di veicoli, inglobando simultaneamente sia il \textbf{controllo longitudinale} che il \textbf{controllo laterale} (gestione automatizzata dello sterzo e della traiettoria); estende quindi il C-ACC che tipicamente lavora solo longitudinalmente (accelerazioni e frenate).
-
-Un Platoon [\cref{fig:platoon-structure}] è una stringa di veicoli che procedono coordinandosi tra loro; non è più una semplice comunicazione con unico fine di aumentare la consapevolezza veicolare, ma un coordinamento diretto.
-
-\begin{figure}[h!]
-    \centering
-    \includegraphics[width=0.85\textwidth]{images/Context/platoon-structure.png}
-    \caption{Struttura di un Platoon.}
-    \label{fig:platoon-structure}
-\end{figure}
-
-L'obiettivo del Platooning è quello di gestire in modo coordinato la velocità e la distanza tra i veicoli.
 
 
 \section{Ambienti di Simulazione}

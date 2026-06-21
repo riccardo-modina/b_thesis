@@ -17,16 +17,274 @@ I comportamenti di Data Replay, essendo quelli dove L'MDS \cref{sec:mds} ha comp
 
 
 \section{Architettura}
-\label{sec:arch}
+\label{sec:arch-drd}
+Il \textit{Data Reply Detector} (DRD) nell'architettura dell'MDS è posizionato antecedentemente alle logiche di valutazione già presenti descritte in \cref{sec:mds}.
 
-Descrizione dell'architettura del DRD
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/DRD/drd-pos.pdf}
+    \caption{Posizionamento del Data Reply Detector all'interno dell'architettura dell'MDS.}
+    \label{fig:drd-position}
+\end{figure}
+
+Come illustrato in \cref{fig:drd-position}, il modulo, graie alla sua posizione, permette di intercettare attacchi di tipo replay prima che venga attivata la logica di controllo principale (\texttt{AI-MDS} - \texttt{Rule-MDS}).
+
+\subsection{Struttura Data Replay Detector}
+\label{subsec:drd-logic}
+Il funzionamento del \textit{Data Reply Detector} si basa sull'analisi delle informazioni contenute nel messaggio ricevuto. Esso è costituito da una mappa (\textit{hash map}). Tale struttura utilizza come chiave l'\textbf{hash} del payload del messaggio e come valore il relativo \textbf{timestamp di ricezione}. 
+
+L'introduzione del timestamp come valore associato è fondamentale per la rimozione rimozione dei messaggi considerati obsoleti. L'MDS già di per se rileva correttamente la maggior parte di comportamenti \textit{Replay-Based}, fa però più fatica a rilevare quelli che sono molto rapidi, ossia le informazioni ripetute arrivano con una differenza temporale minima rispetto al messaggio genuino \cite{mds}. Per questo motivo si è deciso per il DRD di impostare, come finestra temporale al di fuori della quale un messaggio è considerato obsoleto, un intervallo di cinque secondi.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.6\textwidth]{images/DRD/activity-drd.pdf}
+    \caption{Diagramma di attività del modulo Data Reply Detector.}
+    \label{fig:DRD_activity_diagram}
+\end{figure}
+
+Il flusso di lavoro del modulo, descritto dal diagramma di attività in \cref{fig:DRD_activity_diagram}, è il seguente:
+\begin{enumerate}
+    \item \textbf{Calcolo hash del payload}: All'arrivo di un nuovo messaggio CAM, il sistema estrae il payload e ne calcola un hash univoco.
+    \item \textbf{Rimozione messaggi obsoleti} 
+    \item \textbf{Controllo della mappa}: 
+    \begin{itemize}
+        \item Se l'hash è già presente nella mappa, il messaggio è classificato come \textbf{Data Replay}. In questa eventualità, il sistema evita di passare alla valutazione dell'ai e rule MDS decretando immediatamente il verdetto di attacco; si innescana il protocollo di difesa.
+        \item Se l'hash non trova corrispondenze, il messaggio è considerato "nuovo" dal punto di vista del contenuto. In questo caso, il flusso prosegue con l'inoltro del pacchetto ai moduli \texttt{AI-MDS} e \texttt{Rule-MDS} per l'emissione del verdetto.
+    \end{itemize}
+\end{enumerate}
+
+
+
+
+
+
+
+
+
+
+
+
 
 \section{Implementazione}
 \subsection{Analisi su Dataset VeReMi}
-Come è stato realizzato il DRD per fare l'analisi offline
+L'integrazione del modulo \textit{DataReplayDetector} (DRD) per l'analisi offline del dataset VeReMi, è stata effettuata realizzando una classe python che rappresenta la mappa definita in \cref{sec:arch-drd}, \texttt{replay\_detector.py} \cref{code:replay-detector}; tale classe definisce un metodo (\texttt{evaluate}) che permette, dato un messaggio, di valutarne la sua natura.
+
+\begin{codeblock}[h!]
+    \begin{minted}{python}
+    class DataReplayDetector:
+
+    def __init__(self, window_time=5.0):
+        self.window_time = window_time
+        self.overflow_buckets = {}
+
+    def evaluate(self, msg, rxVehID):
+        if rxVehID not in self.overflow_buckets:
+            self.overflow_buckets[rxVehID] = {}
+        
+        overflow_bucket = self.overflow_buckets[rxVehID]
+        current_time = msg['rcvTime']
+        
+        self.overflow_buckets[rxVehID] = {k: v for k, v in overflow_bucket.items() if (current_time - v) <= self.window_time}
+        overflow_bucket = self.overflow_buckets[rxVehID]
+        
+        key = (msg['posx'], msg['posy'], msg['spdx'], msg['spdy'], msg['acl'], msg['hed'])
+        
+        if key in overflow_bucket:
+            return True
+        else:
+            overflow_bucket[key] = msg['rcvTime']
+        return False
+    \end{minted}
+    \caption{replay\_detector.py}
+    \label{code:replay-detector}
+\end{codeblock}
+
+Per effettuare la valutazione viene associato ad ogni nodo ricevente (\texttt{rcVehID}) una struttura dati dedicata (\textit{overflow bucket}). Ogni bucket mappa l'hash del messaggio ricevuto con il timestamp di ricezione dello stesso.
+
+
+\subsubsection{Modifiche a pevalmds\_offline.py}
+
+\begin{codeblock}[h!]
+    \begin{minted}{python}
+    from replay_detector import DataReplayDetector
+  
+    def process_file(args):
+        
+        ...
+    
+        df_sorted = sqnr.seldf.sort_values('rcvTime')
+    
+        replay_detector = DataReplayDetector(window_time=5.0)
+        replay_flags = {}
+        
+        for idx, row in df_sorted.iterrows():
+            is_replay = replay_detector.evaluate(row, row['veh'])
+            replay_flags[idx] = is_replay
+    
+                ...
+    
+                msg_send_time = msg[0]
+                matched_rows = gr[gr.sendTime == msg_send_time]
+                is_replay_detected = False
+                if not matched_rows.empty:
+                    orig_idx = matched_rows.index[0]
+                    is_replay_detected = replay_flags.get(orig_idx, False)
+    
+                if is_replay_detected:
+                    pred = 1
+                else:
+                    pred = 1 if mds_out > DECIDER_THRESHOLD else 0
+    
+                ...
+    \end{minted}
+    \caption{modifiche a pevalmds\_offline.py}
+    \label{code:peval}
+\end{codeblock}
+
+Si è resa necessaria una ristrutturazione [\cref{code:peval}] del flusso di esecuzione per risolvere due problemi:
+\begin{itemize}
+    \item \textbf{Analisi a coppie}: Originariamente, i messaggi erano valutate per coppie di mittente-destinatario. Tale approccio impedisce l'identificazione di attacchi in cui lo stesso messaggio viene replicato da un terzo attore, l'analisi deve essere quindi fatta indipendentemente dalle coppie.
+    \item \textbf{Ordinamento Temporale}: Per permettere il corretto funzionamento della finestra temporale del DRD, i messaggi devono essere processati in ordine cronologico di arrivo.
+\end{itemize}
+
+L'analisi si sviluppa quindi in due passaggi sequenziali. Inizialmente, l'intero insieme di messaggi viene ordinato cronologicamente rispetto al \texttt{sendTime}. Su questo flusso ordinato viene eseguito il \textit{DataReplayDetector} che classifica ogni messaggio. Successivamente, durante la fase di valutazione dei moduli \texttt{AI-MDS} e \texttt{Rule-MDS}, il sistema valuta se il messaggio era stato precedentemente definito come malevolo. Se il DRD ha marcato il CAM come duplicato, la predizione viene forzata ad attacco, bypassando la valutazione dell'MDS.
+
+
+
+
+
+
+
+
+
+
 \subsection{Analisi su simulazioni Plexe}
+\mytodo{da fare}
 Come è stato modificata la defense app di plexe per realizzare il DRD e fare l'analisi sulle simulazioni
+
+
+
+
+
+
+
+
 
 \section{Risultati}
 \subsection{Risultati su Dataset VeReMi}
+
+L'analisi delle prestazioni del Data Replay Detector sul dataset VeReMi confrontano i risultati antecedenti all'aggiunta del nuovo modulo (Indicati successivamente come \textit{OLD}) con i dati ottenuti dopo l'aggiunta del DRD (Indicati successivamente con \textit{DRD}).
+
+Per valutare l'efficacia delle modifiche apportate sono state valutate le seguenti metriche:
+
+Metriche relative alla \textit{Confusion Matrix}:
+\begin{itemize}
+    \item \textbf{Veri positivi (TP)}: Il sistema ha classificato correttamente un messaggio malevolo.
+    \item \textbf{Falsi Positivi (FP)}: Il sistema ha predetto un attacco quando invece era genuino.
+    \item \textbf{Falsi Negativi (FN)}: Il sistema non ha identificato un messaggio malevolo, classificandolo scorrettamente come genuino.
+    \item \textbf{Veri Negativi (TN)}: Il sistema ha classificato correttamente un messaggio come genuino.
+\end{itemize}
+
+Metriche aggregate:
+\begin{itemize}
+    \item \textbf{Precision}: definisce su tutti i casi classificati come malevoli, quanti di essi lo erano veramente.
+    \begin{equation*}
+        \text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}
+    \end{equation*}
+    
+    \item \textbf{Recall}: valuta quanti messaggi malevoli il sistema ha rilevato, sul totale degli stessi.
+    \begin{equation*}
+        \text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}
+    \end{equation*}
+    
+    \item \textbf{F1-Score:} È la media armonica tra Precision e Recall.
+    \begin{equation*}
+        \text{F1-Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2\text{TP}}{2\text{TP} + \text{FP} + \text{FN}}
+    \end{equation*}
+\end{itemize}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/DRD/results-veremi.pdf}
+    \caption{Risultati DRD a confronto con OLD.}
+    \label{fig:results-veremi}
+\end{figure}
+
+
+La \cref{tab:confronto_disruptive} riporta le metriche calcolate sullo scenario di attacco \textit{Disruptive}. Come si evince dai dati, il modello mantiene le prestazioni  ottimali già presenti prima della modifica.
+
+\begin{table}[H]
+    \centering
+    \caption{Confronto delle prestazioni attacco \textit{Disruptive}}
+    \label{tab:confronto_disruptive}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Metrica} & \textbf{DRD} & \textbf{OLD} \\
+        \midrule
+        Veri Positivi    & 557.845 & 557.841 \\
+        Falsi Positivi   & 17.852  & 17.901  \\
+        Falsi Negativi    & 24      & 28      \\
+        Veri Negativi    & 1.649.927 & 1.649.878 \\
+        \midrule
+        Precision         & 96,90\% & 96,89\% \\
+        Recall            & 99,99\% & 99,99\% \\
+        F1-Score          & 98,42\% & 98,42\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+I benefici dell'introduzione del DRD si mostrano valutando l'attacco \textit{Data Replay}.
+
+\begin{table}[H]
+    \centering
+    \caption{Confronto delle prestazioni attacco \textit{Data Replay} ($tl = 8$)}
+    \label{tab:confronto_datareplay}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Metrica} & \textbf{DRD} & \textbf{OLD} \\
+        \midrule
+        Veri Positivi    & \textbf{594.123} & 555.791 \\
+        Falsi Positivi   & 17.724  & 17.661  \\
+        Falsi Negativi    & \textbf{7.568}   & 45.900  \\
+        Veri Negativi    & 1.650.051 & 1.650.114 \\
+        \midrule
+        Precision         & \textbf{97,10\%} & 96,92\% \\
+        Recall            & \textbf{98,74\%} & 92,37\% \\
+        F1-Score          & \textbf{97,92\%} & 94,59\% \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Come descritto in \cref{tab:confronto_datareplay}, l'utilizzo del DRD porta ad un aumento dei messaggi individuati come malevoli (+38.332), riducendo parallelamente i Falsi Negativi (da 45.900 a soli 7.568). Questo comporta un aumento della \textit{Recall}, dal 92,37\% al 98,74\%, portando così l'\textit{F1-Score} a 97,92\%.
+
+\begin{table}[H]
+    \centering
+    \caption{Confronto dei Falsi Positivi sulle righe genuine}
+    \label{tab:confronto_false_positives}
+    \begin{tabular}{lcc}
+        \toprule
+        \textbf{Metrica} & \textbf{DRD} & \textbf{OLD} \\
+        \midrule
+        \textbf{Disruptive} & & \\
+        Totale Genuini        & 1.667.779 & 1.667.779 \\
+        Falsi Positivi       & 17.852    & 17.901    \\
+        Percentuale di Falsi Positivi   & 1,070\%  & 1,073\%  \\
+        \midrule
+        \textbf{Data Replay} & & \\
+        Totale Genuini        & 1.667.775 & 1.667.775 \\
+        False Positives       & 17.724    & 17.661    \\
+        False Positive Rate   & 1,060\%  & 1,059\%  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+Infine, è importante sottolineare che l'aumento di comportamenti malevoli correttamente rilevati non è correlato ad un aumento di falsi positivi, come visibile in  \cref{tab:confronto_false_positives}.
+
+
+
+
+
+
+
+
 \subsection{Risultati su simulazioni Plexe}

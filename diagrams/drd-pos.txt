@@ -1,0 +1,32 @@
+@startuml
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #000000
+
+start
+:CAM Stream Processor;
+
+:Data Reply Detector; <<#Pink>>
+
+if (CAM malevolo?) then (Si)
+  (D)
+else (No)
+  fork
+    :AI-MDS;
+  fork again
+    :Rule-MDS;
+  end fork
+  
+  :Decider\n(Confidence Score Fusion);
+  
+  if (Output > Soglia?) then (Si)
+    (D)
+    :Protocollo di difesa;
+  else (No)
+    :Continua a monitorare;
+  endif
+endif
+
+stop
+@enduml

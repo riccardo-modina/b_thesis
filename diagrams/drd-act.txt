@@ -1,0 +1,20 @@
+@startuml
+skinparam ActivityBackgroundColor #FFFFFF
+skinparam ActivityBorderColor #000000
+skinparam ActivityDiamondBackgroundColor #FFFFFF
+skinparam ActivityDiamondBorderColor #000000
+start
+
+:Calcolo hash;
+
+:Rimozione messaggi obsoleti;
+
+if (Interrogazione mappa\nhash già presente?) then (Sì)
+    :Attacco;
+    :Protocollo di difesa;
+else (No)
+    :Valutazione MDS;
+endif
+
+stop
+@enduml
