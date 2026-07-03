@@ -11,7 +11,7 @@ La guida cooperativa, definita all'interno degli standard ETSI come C-ITS (\text
 
 Sebbene gli ADAS abbiano incrementato i livelli di sicurezza stradale introducendo controlli basati sull'analisi dell'ambiente circostante, la loro efficacia rimane vincolata alla portata e al campo visivo dei sensori installati a bordo del singolo veicolo (quali radar, lidar e telecamere ad esempio).
 
-In questo contesto, è fondamentale introdurre una distinzione terminologica e concettuale tra automazione e autonomia. L'implementazine di sistemi di trasporto intelligente (ITS), di cui C-ITS fa parte, porta i veicoli verso livelli progressivamente maggior di \textit{automatizzazione}, non portandoli però ad essere \textit{autonomi}. Un veicolo autonomo è infatti un'entità indipendente, che prende decisioni in totale isolamento, contrariamente a ciò che è chiaramente evidenziato nel report tecnico ETSI TR 102 638 - V2.1.1 \cite[Cap.~4, p.~15]{its-applications}:
+In questo contesto, è fondamentale introdurre una distinzione terminologica e concettuale tra automazione e autonomia. L'implementazione di sistemi di trasporto intelligente (ITS), di cui C-ITS fa parte, porta i veicoli verso livelli progressivamente maggiori di \textit{automatizzazione}, non portandoli però ad essere \textit{autonomi}. Un veicolo autonomo è infatti un'entità indipendente, che prende decisioni in totale isolamento, contrariamente a ciò che è chiaramente evidenziato nel report tecnico ETSI TR 102 638 - V2.1.1 \cite[Cap.~4, p.~15]{its-applications}:
 
 \begin{quote}
 \small\itshape
@@ -43,9 +43,9 @@ All'interno di una architettura C-ITS i messaggi scambiati sono di tipologie e s
 I messaggi CAM \cite{cam}, \textit{Cooperative Awareness Messages}, sono generati dal CAS (\textit{Cooperative Awareness Service}).
 CAS è una applicazione di supporto che lavora a livello \textit{facilities} dello stack protocollare ITS.
 
-CAM contiene informazioni (che variano in base al tipo di ITS-S \textit{Intelligent Transport Systems Station}, nodo della rete) sullo stato del ITS-S mittente. Nel caso di CAM scambiati per comunicare la presenza di un nodo il contenuto include: timestamp, posizione geografica, dati cinematici, sistemi attivi a bordo etc; sono anche contenute informazioni in merito al mittente stesso: dimensioni, tipologia di veicolo e ruolo nella rete stradale.
+CAM contiene informazioni (che variano in base al tipo di ITS-S, \textit{Intelligent Transport Systems Station}, nodo della rete) sullo stato dell'ITS-S mittente. Nel caso di CAM scambiati per comunicare la presenza di un nodo il contenuto include: timestamp, posizione geografica, dati cinematici, sistemi attivi a bordo etc; sono anche contenute informazioni in merito al mittente stesso: dimensioni, tipologia di veicolo e ruolo nella rete stradale.
 
-I dati scambiati con i CAMs possono essere utilizzati da un ricevente per molteplici fini: ad esempio, confrontando lo stato del veicolo mittente con il proprio, l'ITS-S ricevente può stimare il rischio di collisione e, se necessario, avvisare il conducente tramite l'interfaccia uomo-macchina (HMI) o i sistemi di bordo.
+I dati scambiati con i CAMs possono essere utilizzati da un ricevente per molteplici fini: ad esempio, confrontando lo stato del veicolo mittente con il proprio, l'ITS-S ricevente può stimare il rischio di collisione e, se necessario, attivare protocolli di difesa, avvisare il conducente tramite l'interfaccia uomo-macchina (HMI) o i sistemi di bordo.
 
 La generazione e la trasmissione periodica dei CAM sono definite all'interno del protocollo CAM.
 I CAMs, all'interno di una comunicazione broadcast, devono essere propagati dall'ITS-S mittente per un \textbf{singolo} hop verso gli ITS-S riceventi (che quindi sono in range diretto con il sender), i CAMs quindi non vengono inoltrati.
@@ -58,7 +58,7 @@ La frequenza di generazione di un messaggio CAM è compresa tra 10 Hz (\textit{C
 \`E importante sottolineare che nel caso di variazione di frequenza essa rimane costante per un determinato numero di invii, tornando successivamente ad una frequenza standard.
 
 Per una corretta comunicazione ed interpretazione ogni CAM deve essere provvisto di un tempo di generazione, segue quindi la necessità di sincronizzazione temporale tra i vari attori di C-ITS.
-Il vincolo temporale non è solo sulla frequenza ma anche sul tempo di generazione del CAM stesso: tra l'evento che fa da trigger per la generazione del CAM e la ricezione dal livello di rete/trasporto del CAM generato devono passare al massimo 50ms.
+Il vincolo temporale non è solo sulla frequenza ma anche sul tempo di generazione del CAM stesso: tra l'evento che fa da trigger per la generazione del CAM e la sua ricezione dal livello di rete/trasporto devono passare al massimo 50ms.
 
 \begin{figure}[h!]
 \centering
@@ -163,7 +163,7 @@ I campi firmati risultano i seguenti [\cref{fig:ntms}]:
 \subsubsection{Struttura Firma}
 La definizione della struttura dati che contiene un oggetto autenticato è descritta all'interno del \textit{Technical Specification} TS 103 097 V2.1.1 \cite{signed-data}.
 
-Il security layer prende ciò che deve essere firmato e lo inserisce come payload all'interno della struttura dati \texttt{EtsiTs103097Data}, è importante sottolineare come quest'ultima non dipenda dalla tipologia di messaggio applicativo ricevuto. \texttt{EtsiTs103097Data} può essere implemementato in diversi modi, tra cui, \texttt{EtsiTs103097Data-Signed} (esistono varianti dove non c'è firma o con firma e cifratura): dopo aver firmato ciò che il componente esterno ha richiesto l'oggetto firmato viene inserito all'interno di un'altra struttura dati \texttt{SignedData}.
+Il security layer prende ciò che deve essere firmato e lo inserisce come payload all'interno della struttura dati \texttt{EtsiTs103097Data}, è importante sottolineare come quest'ultima non dipende dalla tipologia di messaggio applicativo ricevuto. \texttt{EtsiTs103097Data} può essere implemementato in diversi modi, tra cui, \texttt{EtsiTs103097Data-Signed} (esistono varianti dove non c'è firma o con firma e cifratura): dopo aver firmato ciò che il componente esterno ha richiesto l'oggetto firmato viene inserito all'interno di un'altra struttura dati \texttt{SignedData}.
 
 \texttt{SignedData} a sua volta contiene due campi:
 \begin{itemize}
@@ -222,7 +222,7 @@ Veins non agisce come entità isolata, ma fa parte di un'architettura complessa 
 \label{fig:veins-architecture}
 \end{figure}
 
-Entrambi i simulatori sono interconnessi tramite un socket TCP, utilizzando un protocollo di comunicazione standard: \textbf{TraCI} (\textit{Traffic Control Interface}). Questo meccanismo consente di realizzare una co-simulazione bidirezionalmente accoppiata tra il traffico stradale e il traffico di rete. 
+Entrambi i simulatori sono interconnessi tramite un socket TCP, utilizzando un protocollo di comunicazione standard: \textbf{TraCI} (\textit{Traffic Control Interface}). Questo meccanismo consente di simulare in modo accopiato sia il traffico stradale che il traffico di rete. 
 
 Nello specifico, ogni movimento compiuto dai veicoli all'interno di SUMO viene riflesso come uno spostamento dei rispettivi nodi all'interno della simulazione OMNeT++. Segue quindi che i nodi di rete hanno la capacità di interagire dinamicamente con la simulazione stradale in corso, permettendo, ad esempio, di modellare ed analizzare l'influenza diretta delle comunicazioni inter-veicolari (\textit{Inter-Vehicle Communication}, IVC) sulle dinamiche del traffico stradale.
 

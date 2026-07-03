@@ -26,7 +26,7 @@ La tassonomia proposta in \cref{fig:tassonomia-data-replay} divide i comportamen
     \end{itemize}
     
     \item \textbf{Replica di dati in un NUOVO messaggio}: 
-    A differenza della replica bit a bit, in questo caso il comportamento si colloca a livello applicativo. L'attore che esegue la riproduzione non clona l'intero messaggio esattamente come ricevuto/inviato, bensì estrae le informazioni contenute nel payload (ad esempio posizione, velocità, accelerazione e direzione) e le inserisce all'interno di un messaggio nuovo, regolarmente firmato e corretto dal punto di vista del protocollo (timestamp, ID sequenziale). Ciò rende questa tipologia di anomalia molto più complessa da rilevare poichè il messaggio è genuino in ogni sua parte ad eccezzione della semantica dei dati. Le sorgenti dei dati replicati si distinguono in:
+    A differenza della replica bit a bit, in questo caso il comportamento si colloca a livello applicativo. L'attore che esegue la riproduzione non clona l'intero messaggio esattamente come ricevuto/inviato, bensì estrae le informazioni contenute nel payload (ad esempio posizione, velocità, accelerazione e direzione) e le inserisce all'interno di un messaggio nuovo, regolarmente firmato e corretto dal punto di vista del protocollo (timestamp, ID sequenziale). Ciò rende questa tipologia di anomalia molto più complessa da rilevare poichè il messaggio è genuino in ogni sua parte ad eccezione della semantica dei dati. Le sorgenti dei dati replicati si distinguono in:
     
     \begin{itemize}
         \item \textbf{Dati propri}: Il veicolo genera un nuovo messaggio inserendovi all'interno vecchie informazioni già inviate. 

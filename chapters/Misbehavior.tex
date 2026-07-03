@@ -26,7 +26,7 @@ I sistemi che possono essere realizzati, come indicato in \cref{fig:tassonomia-m
     \item \textbf{Orientati ai dati}: viene effettuata una valutazione diretta sul contenuto del messaggio scambiato. Si dividono in:
         \begin{itemize}
             \item Coerenza: si confrontano i dati provenienti da diverse fonti. A esempio coerenza temporale oppure si cerca di considerare più valida un'informazione che viene trasmessa e confermata da più veicoli vicini, se un veicolo riporta un ingorgo mentre tutti gli altri indicano un flusso libero, il primo veicolo potrebbe essere soggetto ad un comportamento anomalo.
-            \item Coerenza cinematica: si valuta se un veicolo può davvero trovarsi nello stato fisico che dichiara, verificando che i dati non violino le leggi della fisica (ad esempio, una velocità di 700 km/h risulterebbe altamente improbabile); è importante sottolineare però che potrebbero esserci casi limite che indicano comportamenti realmente in corso.
+            \item Coerenza cinematica: si valuta se un veicolo può davvero trovarsi nello stato fisico che dichiara, verificando che i dati non violino le leggi della fisica (ad esempio, una velocità di 700 km/h risulterebbe altamente improbabile).
         \end{itemize}
 \end{itemize}
 
@@ -87,7 +87,7 @@ Questa nuova release comprende 19 tipologie di malfunzionamenti, anomalie o atta
 \end{itemize}
 
 
-I lavori di misbehavior detection presentati successivamente (MDS) in questa tesi sono basati su un sottoinsieme di essi: malfunzionamenti relativi a posizione (\textit{Constant, Random e Random Offset}), velocità (\textit{Random e Random Offset}), \textit{Eventual Stop} ed attacchi di replay di informazioni (\textit{Data Replay, Disruptive}).
+I lavori di misbehavior detection presentati successivamente (MDS) in questa tesi sono basati su un sottoinsieme di essi: malfunzionamenti relativi a posizione (\textit{Constant, Random e Random Offset}), velocità (\textit{Random e Random Offset}), \textit{Eventual Stop} ed attacchi di replay di informazioni (\textit{Data Replay e Disruptive}).
 
 Il lavoro di questa tesi si concentra unicamente su due categorie di attacchi: \textit{Data Replay e Disruptive}.
 
@@ -105,11 +105,11 @@ Il \textit{Misbehavior Detection System} (MDS) descritto all'interno dell'artico
 \label{fig:mds-architecture}
 \end{figure}
 
-Come rappresentato in \cref{fig:mds-architecture}, ogni CAM ricevuto viene pre-elaborato per poi essere analizzato in parallelo da due componenti principali: \textbf{AI\_MDS} e \textbf{Rule\_MDS} esaminando il contenuto del messaggio corrente confrontandolo, mediante una finestra temporale scorrevole, con i quattro messaggi precedentemente inviati dallo stesso mittente.
+Come rappresentato in \cref{fig:mds-architecture}, ogni CAM ricevuto viene pre-elaborato per poi essere analizzato in parallelo da due componenti principali: \textbf{AI-MDS} e \textbf{Rule-MDS} esaminando il contenuto del messaggio corrente confrontandolo, mediante una finestra temporale scorrevole, con i quattro messaggi precedentemente inviati dallo stesso mittente.
 
-Il componente Rule\_MDS valuta la plausibilità fisica del CAM confrontandolo con il messaggio immediatamente precedente ricevuto dallo stesso veicolo. Il modulo utilizza i dati cinematici del primo messaggio, oltre la differenza temporale tra i due, per stimare i valori attesi di posizione, velocità e variazione di accelerazione (\textit{jerk}) nel secondo. Al termine del confronto, viene emesso un verdetto binario $\Lambda_{\mathrm{R}}$ (genuino o anomalo) e viene calcolato il rispettivo livello di confidenza $\nu_{\mathrm{R}}$ tramite una funzione di plausibilità trapezoidale definita tra un limite inferiore (LB, \textit{Lower Bound}) ed uno superiore (UB, \textit{Upper Bound}).
+Il componente Rule-MDS valuta la plausibilità fisica del CAM confrontandolo con il messaggio immediatamente precedente ricevuto dallo stesso veicolo. Il modulo utilizza i dati cinematici del primo messaggio, oltre la differenza temporale tra i due, per stimare i valori attesi di posizione, velocità e variazione di accelerazione (\textit{jerk}) nel secondo. Al termine del confronto, viene emesso un verdetto binario $\Lambda_{\mathrm{R}}$ (genuino o anomalo) e viene calcolato il rispettivo livello di confidenza $\nu_{\mathrm{R}}$ tramite una funzione di plausibilità trapezoidale definita tra un limite inferiore (LB, \textit{Lower Bound}) ed uno superiore (UB, \textit{Upper Bound}).
 
-L'AI\_MDS sfrutta invece un modello di Deep Learning per valutare la coerenza del flusso di messaggi. A differenza del Rule\_MDS, l'AI-MDS non si limita ad una classificazione binaria $\Lambda_{\mathrm{A}}$, ma è in grado di associare il messaggio ad una specifica tipologia di attacco tra quelle considerate. La confidenza $\nu_{\mathrm{A}}$ di tale classificazione viene stimata attraverso simulazioni Monte Carlo, applicando la tecnica di \textit{Dropout} stocastico in fase di inferenza per disattivare casualmente i neuroni della rete e quindi ottenere più valutazioni dal modello.
+L'AI-MDS sfrutta invece un modello di Deep Learning per valutare la coerenza del flusso di messaggi. A differenza del Rule-MDS, l'AI-MDS non si limita ad una classificazione binaria $\Lambda_{\mathrm{A}}$, ma è in grado di associare il messaggio ad una specifica tipologia di attacco tra quelle considerate. La confidenza $\nu_{\mathrm{A}}$ di tale classificazione viene stimata attraverso simulazioni Monte Carlo, applicando la tecnica di \textit{Dropout} stocastico in fase di inferenza per disattivare casualmente i neuroni della rete e quindi ottenere più valutazioni dal modello.
 
 Gli output generati dai due componenti consistono quindi in una classificazione sulla natura del CAM ($\Lambda_{\mathrm{A}}$ e $\Lambda_{\mathrm{R}}$) con i  rispettivi punteggi di confidenza ($\nu_{\mathrm{A}}$ e $\nu_{\mathrm{R}}$).
 

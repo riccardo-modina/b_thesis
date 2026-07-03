@@ -1,0 +1,10 @@
+In questo lavoro di tesi è stato progettato, implementato ed analizzato il \textit{Data Replay Detector} (DRD), componente creato con il fine di aumentare la capacità di rilevazione dei messaggi contenenti dati replicati nell'MDS preso in esame. L'integrazione del modulo all'interno dell'MDS esistente ha permesso di incrementare la Recall di attacchi replay sul dataset VeReMi.
+
+\mytodo{Plexe}
+
+Nonostante l'efficacia dimostrata dal DRD, vi sono diverse estensioni e sviluppi futuri che potrebbero rendere il sistema ancora più resiliente e strutturato:
+\begin{itemize}
+    \item \textbf{Finestra temporale dinamica}: Attualmente la finestra di obsolescenza della mappa sfrutta un valore statico. Si potrebbero sperimentare finestre temporali dinamiche o adattative in base a parametri cinematici del convoglio.
+    \item \textbf{Ampliare gli scenari di valutazione}: Le simulazioni live sono state condotte solo su platoon in isolamento di quattro veicoli; sarebbe interessante valutare il comportamento del DRD in scenari più complessi.
+    \item \textbf{Estensione della risposta MDS}: Si potrebbe analizzare un'eventuale risposta che non porti immediatamente in ogni caso all'attivazione del sistema di difesa, ma che possieda una certa tolleranza nel caso il comportamento malevolo non sia sistematico o sufficientemente grave.
+\end{itemize}

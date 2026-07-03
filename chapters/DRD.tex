@@ -45,10 +45,10 @@ L'introduzione del timestamp come valore associato è fondamentale per la rimozi
 Il flusso di lavoro del modulo, descritto dal diagramma di attività in \cref{fig:DRD_activity_diagram}, è il seguente:
 \begin{enumerate}
     \item \textbf{Calcolo hash del payload}: All'arrivo di un nuovo messaggio CAM, il sistema estrae il payload e ne calcola un hash univoco.
-    \item \textbf{Rimozione messaggi obsoleti} 
+    \item \textbf{Rimozione messaggi obsoleti}: un messaggio è considerato obsoleto se la sua ricezione è avvenuta più di cinque secondi prima dell'istante di valutazione.
     \item \textbf{Controllo della mappa}: 
     \begin{itemize}
-        \item Se l'hash è già presente nella mappa, il messaggio è classificato come \textbf{Data Replay}. In questa eventualità, il sistema evita di passare alla valutazione dell'ai e rule MDS decretando immediatamente il verdetto di attacco; si innescana il protocollo di difesa.
+        \item Se l'hash è già presente nella mappa, il messaggio è classificato come \textbf{Data Replay}. In questa eventualità, il sistema evita di passare alla valutazione dell'AI e Rule MDS decretando immediatamente il verdetto di attacco; si innescana il protocollo di difesa.
         \item Se l'hash non trova corrispondenze, il messaggio è considerato "nuovo" dal punto di vista del contenuto. In questo caso, il flusso prosegue con l'inoltro del pacchetto ai moduli \texttt{AI-MDS} e \texttt{Rule-MDS} per l'emissione del verdetto.
     \end{itemize}
 \end{enumerate}
@@ -205,11 +205,18 @@ Metriche aggregate:
 
 \begin{figure}[h!]
     \centering
-    \includegraphics[width=0.85\textwidth]{images/DRD/results-veremi.pdf}
-    \caption{Risultati DRD a confronto con OLD.}
-    \label{fig:results-veremi}
+    \includegraphics[width=0.85\textwidth]{images/DRD/cm.pdf}
+    \caption{Matrice di confusione.}
+    \label{fig:confusion-matrix}
 \end{figure}
 
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/DRD/results-veremi-dis.pdf}
+    \caption{Risultati DRD a confronto con OLD - Disruptive.}
+    \label{fig:results-veremi-dis}
+\end{figure}
 
 La \cref{tab:confronto_disruptive} riporta le metriche calcolate sullo scenario di attacco \textit{Disruptive}. Come si evince dai dati, il modello mantiene le prestazioni  ottimali già presenti prima della modifica.
 
@@ -235,6 +242,13 @@ La \cref{tab:confronto_disruptive} riporta le metriche calcolate sullo scenario 
 
 
 I benefici dell'introduzione del DRD si mostrano valutando l'attacco \textit{Data Replay}.
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/DRD/results-veremi-dr.pdf}
+    \caption{Risultati DRD a confronto con OLD - DataReplay.}
+    \label{fig:results-veremi-dr}
+\end{figure}
 
 \begin{table}[H]
     \centering

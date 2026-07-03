@@ -1,6 +1,18 @@
-\todo{RLC: Qui ci va l'introduzione vera}
+Il settore dei trasporti vive continuamente un'evoluzione tecnologica, il cui ultimo sviluppo consiste nel superamento dei tradizionali sistemi ADAS verso paradigmi di guida cooperativa. I sistemi di trasporto intelligenti cooperativi (C-ITS) costruiti su reti veicolari ad-hoc (VANETs) consentono ai veicoli di scambiare continuamente informazioni in tempo reale attraverso messaggi standardizzati. Questa condivisione continua di dati permette l'implementazione di applicazioni avanzate come il \textit{C-ACC, cooperative adaptive cruise control} ed il \textit{platooning}, ovvero la formazione di treni di veicoli che viaggiano in modo coordinato.
+
+\`E importante sottolineare però che l'efficacia e la stabilità di questi sistemi dipendono intrinsecamente dalla correttezza dei dati ricevuti. Se un nodo trasmette informazioni obsolete, duplicate o falsificate, si possono avere ripercussioni sulla guida dei veicoli. Anche in presenza di meccanismi di crittografia ed autenticazione dei nodi, l'ecosistema rimane vulnerabile ad attacchi in cui attori autenticati iniettano, in modo sistematico o non, dati malevoli all'interno della rete. Questo fenomeno, noto come \textit{Misbehavior}, richiede lo sviluppo di sistemi di rilevamento specializzati (Misbehavior Detection Systems - MDS) in grado di analizzare la coerenza semantica dei flussi di messaggi ricevuti; nello specifico, questo lavoro si appoggia a un framework MDS esistente che combina in parallelo un modello di Deep Learning (AI-MDS) e un insieme di regole cinematiche (Rule-MDS).
+
+Tra le diverse tipologie di misbehavior la replicazione di dati, propri o precedentemente catturati, rappresenta uno dei comportamenti più complessi da rilevare per i sistemi di monitoraggio. 
+
 
 \section{Contributo della tesi}
-\label{sec:contributo}
+\label{sec:contributo_tesi}
+Il contributo operativo di questa tesi ha come obiettivo il superamento dei limiti dell'MDS preso in esame nei confronti degli attacchi di tipo replay. Il sistema in esame presenta infatti una criticità: in presenza di attacchi di Data Replay estremamente rapidi, l'MDS non riusciva a rilevare correttamente il messaggio come malevolo. 
 
-\todo{RLC: Qui devi descrivere in modo sintetico (1-2 pagine massimo) qual'è stato il tuo contributo `operativo' alla tesi, in altre parole, cosa era presente, cosa hai aggiunto e come questo aumenta il valore dell'ecosistema di simulazione.}
+Per risolvere questa problematica il lavoro seguente ha prodotto i seguenti contributi:
+
+\begin{itemize}
+    \item \textbf{Progettazione del Data Replay Detector (DRD)}: \`E stato progettato ed implementato un modulo specializzato, posizionato a monte della classificazione principale, con l'obiettivo di intercettare la duplicazione dei messaggi prima che questi vengano valutati dal sistema MDS complessivo.
+    \item \textbf{Analisi sul dataset VeReMi}: È stata verificata l'efficacia del DRD sul dataset VeReMi.
+    \item \textbf{Integrazione e validazione in Plexe}: Le medesime logiche difensive sono state integrate all'interno del framework di simulazione Plexe. Questo ha permesso di validare il comportamento del sistema in tempo reale direttamente sui veicoli coordinati.
+\end{itemize}
