@@ -7,12 +7,15 @@ Tra le diverse tipologie di misbehavior la replicazione di dati, propri o preced
 
 \section{Contributo della tesi}
 \label{sec:contributo_tesi}
-Il contributo operativo di questa tesi ha come obiettivo il superamento dei limiti dell'MDS preso in esame nei confronti degli attacchi di tipo replay. Il sistema in esame presenta infatti una criticità: in presenza di attacchi di Data Replay estremamente rapidi, l'MDS non riusciva a rilevare correttamente il messaggio come malevolo. 
 
-Per risolvere questa problematica il lavoro seguente ha prodotto i seguenti contributi:
+\todo{Questa va rivisto alla luce dei risultati nuovi e del baco trovato, che cambia i risultati di confronto}
 
+Il contributo operativo di questa tesi ha come obiettivo il superamento dei limiti dell'MDS preso in esame nei confronti degli attacchi di tipo replay. Il sistema in esame presenta infatti una criticità: in presenza di attacchi di Data Replay estremamente rapidi, l'MDS non riesce a rilevare correttamente il messaggio come malevolo. 
+
+Per affrontare questa limitazione, il lavoro di tesi qui presentato ha sviluppato i seguenti contributi:
 \begin{itemize}
-    \item \textbf{Progettazione del Data Replay Detector (DRD)}: \`E stato progettato ed implementato un modulo specializzato, posizionato a monte della classificazione principale, con l'obiettivo di intercettare la duplicazione dei messaggi prima che questi vengano valutati dal sistema MDS complessivo.
-    \item \textbf{Analisi sul dataset VeReMi}: È stata verificata l'efficacia del DRD sul dataset VeReMi.
+    \item \textbf{Progettazione del Data Replay Detector (DRD)}: \`E stato progettato ed implementato un modulo specializzato, posizionato a monte della classificazione principale, con l'obiettivo di intercettare la duplicazione dei messaggi prima che questi vengano valutati dal sistema MDS complessivo;
+    \item \textbf{Analisi sul dataset VeReMi}: È stata verificata l'efficacia del DRD sul dataset VeReMi;
+    \todo{VeReMi non è ancora stato introdotto, o lo introduci prima (complicato) o metti in riferimento in avanti così chi legge sa \ldots che adesso non sa, ma dopo saprà. Stesso discorso per Plexe, ma qui basta un riferimento bibliografico.}
     \item \textbf{Integrazione e validazione in Plexe}: Le medesime logiche difensive sono state integrate all'interno del framework di simulazione Plexe. Questo ha permesso di validare il comportamento del sistema in tempo reale direttamente sui veicoli coordinati.
 \end{itemize}

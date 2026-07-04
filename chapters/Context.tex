@@ -1,15 +1,18 @@
 Il presente capitolo ha l'obiettivo di delineare il contesto, gli studi di riferimento e le tecnologie su cui si basa il lavoro proposto in questa tesi. 
 
-L'analisi parte dall'esame del cambio di paradigma all'interno del settore dei trasporti: una transizione da una sicurezza stradale basata esclusivamente sulla sensoristica di bordo verso un ecosistema cooperativo e distribuito. Sebbene l'introduzione di tale tecnologia porti ad un minor ruolo attivo del conducente, è importante sottolineare come, in ultimo luogo, la responsabilità ricada comunque sull'umano.
+L'analisi parte dall'esame del cambio di paradigma all'interno del settore dei trasporti: una transizione da una sicurezza stradale basata esclusivamente sulla sensoristica di bordo, come nei veicoli autonomi,  verso un ecosistema cooperativo e distribuito in cui i veicoli cooperano per ottimizzare l'uso dell'infrastruttura stradale e garantire la sicurezza di tutti. 
+
+\todo{Perché la frase sotto? A me suona come la classica ca\ldots da AI writer.}
+Sebbene l'introduzione di tale tecnologia porti ad un minor ruolo attivo del conducente, è importante sottolineare come, in ultimo luogo, la responsabilità ricada comunque sull'umano.
 
 
 \section{Guida Cooperativa (C-ITS)}
 \label{sec:c-its}
 
-
+\todo{Definisci l'acronimo ETSI}
 La guida cooperativa, definita all'interno degli standard ETSI come C-ITS (\textit{Cooperative Intelligent Transport System}) \cite{c-its}, nasce dalla necessità di superare le limitazioni intrinseche dei sistemi di assistenza alla guida tradizionali, noti come ADAS (\textit{Advanced Driver Assistance Systems}). 
 
-Sebbene gli ADAS abbiano incrementato i livelli di sicurezza stradale introducendo controlli basati sull'analisi dell'ambiente circostante, la loro efficacia rimane vincolata alla portata e al campo visivo dei sensori installati a bordo del singolo veicolo (quali radar, lidar e telecamere ad esempio).
+Sebbene gli ADAS abbiano incrementato i livelli di sicurezza stradale introducendo controlli basati sull'analisi dell'ambiente circostante, la loro efficacia rimane vincolata alla portata e al campo visivo dei sensori installati a bordo del singolo veicolo (quali radar, lidar e telecamere, ad esempio).
 
 In questo contesto, è fondamentale introdurre una distinzione terminologica e concettuale tra automazione e autonomia. L'implementazione di sistemi di trasporto intelligente (ITS), di cui C-ITS fa parte, porta i veicoli verso livelli progressivamente maggiori di \textit{automatizzazione}, non portandoli però ad essere \textit{autonomi}. Un veicolo autonomo è infatti un'entità indipendente, che prende decisioni in totale isolamento, contrariamente a ciò che è chiaramente evidenziato nel report tecnico ETSI TR 102 638 - V2.1.1 \cite[Cap.~4, p.~15]{its-applications}:
 
@@ -20,14 +23,14 @@ Automated vehicle cannot be autonomous, they need to be assisted by the road inf
 
 Il paradigma C-ITS propone dunque un approccio collaborativo: l'obiettivo non è l'isolamento decisionale del mezzo, bensì la sua integrazione all'interno di una rete cooperativa in cui veicoli ed infrastrutture stradali scambiano informazioni, permettendo, in ultimo luogo, di andare ad escludere l'errore umano nella gestione della sicurezza.
 
-C-ITS è realizzata, sull'architettura di rete VANET (\textit{Vehicular Ad-Hoc Networks}), attraverso la condivisione real time di messaggi (tra nodi dell'ecosistema stradale) permettendo quindi di estendere la zona di consapevolezza del veicolo, prima molto più ristretta. 
+C-ITS è realizzata, su qualsiasi architettura di rete VANET (\textit{Vehicular Ad-Hoc Network}), attraverso la condivisione in tempo reale  di messaggi tra i veicoli e con l'infrastruttura, permettendo quindi di estendere la zona di consapevolezza del veicolo, altrimenti molto più ristretta. 
 Lo scambio di messaggi non è limitato ad una comunicazione V2V (\textit{Vehicle to Vehicle}) ma è estesa ad un più ampio gruppo di attori, tra cui:
 \begin{itemize}
-    \item \textbf{RSU}: \textit{Road Side Unit}, unità fisse ai bordi della carreggiata che permettono di gestire comunicazioni tra veicoli o la trasmissione di informazioni utili alla viabilità (ad esempio la presenza di un cantiere).
-    \item \textbf{Personal ITS}: dispositivo personale che comunica con gli altri nodi informando della presenza del suo proprietario, un pedone ad esempio.
+    \item \textbf{RSU}: \textit{Road Side Unit}, unità fisse ai bordi della carreggiata che permettono di gestire comunicazioni tra veicoli o la trasmissione di informazioni utili alla viabilità (ad esempio la presenza di un cantiere);
+    \item \textbf{Personal ITS}: dispositivo personale che comunica con gli altri nodi informando della presenza del suo proprietario, un pedone ad esempio;
     \item \textbf{Central ITS}: componente che funge da hub centrale per la ricezione e la diffusione di messaggi non critici, che non richiedono una latenza molto bassa. Permettono quindi di gestire:
         \begin{itemize}
-            \item Sicurezza \cite[Cap.~7]{its-security-architecture}: PKI, \textit{public key infastructure}, contenente EA (\textit{Enrolment Authority}) e CA (\textit{Certificate Authority}); MA (\textit{Misbehaviour Authority}) per l'analisi dei report di misbehaviur.
+            \item Sicurezza \cite[Cap.~7]{its-security-architecture}: PKI, \textit{public key infastructure}, contenente EA (\textit{Enrolment Authority}) e CA (\textit{Certificate Authority}); MA (\textit{Misbehaviour Authority}) per l'analisi dei report di misbehavior.
             \item Estensione della comunicazione a distanze ancora maggiori.
         \end{itemize}
     Le segnalazioni di emergenza o la gestione del Platoon rimangono all'interno della comunicazione end-to-end.
@@ -134,7 +137,7 @@ La firma, dettagliata successivamente, viene effettuata all'interno del modulo \
     \label{fig:message-flow}
 \end{figure}
 
-Il flusso di un messaggio all'interno dello stack [\cref{fig:message-flow}] attraversa i vari blocchi e più volte viene iterpellato il modulo di sicurezza. Quest'ultimo presenta diverse interfaccie con però una struttura comune; essa presenta diversi servizi tra cui \textit{SIGN} il quale firma ciò che viene richiesto in una struttura dati che certifica l'autenticazione.
+Il flusso di un messaggio all'interno dello stack [\cref{fig:message-flow}] attraversa i vari blocchi e più volte viene interpellato il modulo di sicurezza. Quest'ultimo presenta diverse interfaccie con però una struttura comune; essa presenta diversi servizi tra cui \textit{SIGN} il quale firma ciò che viene richiesto in una struttura dati che certifica l'autenticazione.
 
 \`E importante sottolineare che, in base al livello chiamante, anche i dati firmati variano.
 
