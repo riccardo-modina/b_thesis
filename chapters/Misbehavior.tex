@@ -4,18 +4,18 @@ Sebbene tale approccio cooperativo presenti svariati vantaggi, esso introduce al
 
 Di conseguenza, oltre alle minacce di sicurezza informatica tradizionali — quali \textit{Jamming}, \textit{Data Injection}, \textit{Sensor Manipulation} o l'eventuale compromissione delle chiavi crittografiche — emerge un'ulteriore possibile rischio. Si tratta dello scenario in cui un attore della rete, pur essendo in possesso di credenziali valide, rappresenta una minaccia, comunicando dati anomali, falsificati o distorti in modo casuale o sistematico.
 
-Questo specifico problema di sicurezza viene definito, \textbf{Misbehavior} \cite{misbe-analysis}.
+Questo specifico problema di sicurezza viene definito \textbf{Misbehavior} \cite{misbe-analysis}.
 
 La presenza di questo pericolo porta naturalmente alla ricerca di sistemi per il rilevamento di comportamenti anomali nella rete: \textit{Misbehavior Detection Systems}. 
 
-\begin{figure}[h!]
+\begin{figure}[htbp]
 \centering
 \includegraphics[width=1\textwidth]{images/MDS/tassonomia-md.pdf}
 \caption{Tassonomia sistemi di Misbehavior Detection.}
 \label{fig:tassonomia-md}
 \end{figure}
 
-I sistemi che possono essere realizzati, come indicato in \cref{fig:tassonomia-md}, rientrano in due macro-categorie:
+I sistemi che possono essere realizzati, come indicato in \cref{fig:tassonomia-md}, rientrano in due macro-categorie.
 
 \begin{itemize}
     \item \textbf{Orientati ai nodi}: sono focalizzati sul comportamento del nodo della rete e non sulle singole informazioni che esso trasmette. Per questo motivo, risulta fondamentale la presenza di un robusto sistema per la gestione dell'identità (ad esempio PKI). Si dividono in: 
@@ -34,9 +34,9 @@ I sistemi che possono essere realizzati, come indicato in \cref{fig:tassonomia-m
 
 \section{Dataset VeReMi}
 \label{sec:veremi}
-Per andare a lavorare ed effettuare analisi in merito a Misbehavior è stato utilizzato il dataset \textit{VeReMi} (\textit{Vehicular Reference Misbehavior} Dataset), sviluppato dall'Università di Ulm e concepito specificamente per la valutazione di meccanismi di \textit{Misbehavior Detection} in reti veicolari (VANETs).
+Per analizzare comportamenti di Misbehavior è stato utilizzato il dataset \textit{VeReMi} (\textit{Vehicular Reference Misbehavior} Dataset), sviluppato dall'Università di Ulm e concepito specificamente per la valutazione di meccanismi di \textit{Misbehavior Detection} in reti veicolari (VANETs), di fatto l'unico dataset Open Source disponibile per questo tipo di analisi.
 
-Il dataset è strutturato in tre versioni distinte; successivamente tratteremo solo della prima (VeReMi 2018 \cite{van2018veremi}) e della seconda (VeReMi Extension 2020 \cite{veremi-extension}). La prima release è basata su simulazioni (parametri indicati nella Tabella \cref{tab:veremi_parameters}) all'interno dello scenario \textit{LuST (Luxembourg SUMO Traffic Scenario)}: utilizzato per replicare una configurazione di mobilità realistica basata sul traffico di una parte della città di Lussemburgo, coprendo un'area di 1,61~$\text{km}^2$ con una densità di picco pari a 67,4~veicoli/$\text{km}^2$.
+Il dataset è strutturato in tre versioni distinte; successivamente tratteremo solo della prima (VeReMi 2018 \cite{van2018veremi}) e della seconda (VeReMi Extension 2020 \cite{veremi-extension}). La prima release è basata su simulazioni (parametri indicati nella \cref{tab:veremi_parameters}) all'interno dello scenario \textit{LuST (Luxembourg SUMO Traffic Scenario)}: utilizzato per replicare una configurazione di mobilità realistica basata sul traffico di una parte della città di Lussemburgo, coprendo un'area di 1,61~$\text{km}^2$ con una densità di picco pari a 67,4~veicoli/$\text{km}^2$.
 
 \begin{table}[htbp]
     \centering
@@ -128,6 +128,4 @@ La legge permette, oltre che la produzione del verdetto in caso di risposte conc
 
 Nel caso in cui $\Lambda_{\mathrm{R}}$ o $\Lambda_{\mathrm{A}}$ risultino indecisi la decisione viene affida esclusivamente al verdetto disponibile, ovvero si assume una confidenza pari a $0$ da parte dell'MDS (Rule o AI) che non ha classificato il messaggio.
 
-
-
-
+\todo{Conclusione un po' brusca del capitolo, potresti chiudere dicendo in qualche modo perché questo framework fa fatica con DataReply e Disruptive e quindi introducendo i due capitoli successivi.}
