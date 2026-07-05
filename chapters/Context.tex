@@ -1,16 +1,11 @@
 Il presente capitolo ha l'obiettivo di delineare il contesto, gli studi di riferimento e le tecnologie su cui si basa il lavoro proposto in questa tesi. 
 
-L'analisi parte dall'esame del cambio di paradigma all'interno del settore dei trasporti: una transizione da una sicurezza stradale basata esclusivamente sulla sensoristica di bordo, come nei veicoli autonomi,  verso un ecosistema cooperativo e distribuito in cui i veicoli cooperano per ottimizzare l'uso dell'infrastruttura stradale e garantire la sicurezza di tutti. 
-
-\todo{Perché la frase sotto? A me suona come la classica ca\ldots da AI writer.}
-Sebbene l'introduzione di tale tecnologia porti ad un minor ruolo attivo del conducente, è importante sottolineare come, in ultimo luogo, la responsabilità ricada comunque sull'umano.
+L'analisi parte dall'esame del cambio di paradigma all'interno del settore dei trasporti: una transizione da una sicurezza stradale basata esclusivamente sulla sensoristica di bordo, come nei veicoli autonomi,  verso un ecosistema cooperativo e distribuito in cui i veicoli cooperano per ottimizzare l'uso dell'infrastruttura stradale e garantire la sicurezza di tutti.
 
 
 \section{Guida Cooperativa (C-ITS)}
 \label{sec:c-its}
-
-\todo{Definisci l'acronimo ETSI}
-La guida cooperativa, definita all'interno degli standard ETSI come C-ITS (\textit{Cooperative Intelligent Transport System}) \cite{c-its}, nasce dalla necessità di superare le limitazioni intrinseche dei sistemi di assistenza alla guida tradizionali, noti come ADAS (\textit{Advanced Driver Assistance Systems}). 
+La guida cooperativa, definita all'interno degli standard ETSI (\textit{European Telecommunications Standards Institute}) come C-ITS (\textit{Cooperative Intelligent Transport System}) \cite{c-its}, nasce dalla necessità di superare le limitazioni intrinseche dei sistemi di assistenza alla guida tradizionali, noti come ADAS (\textit{Advanced Driver Assistance Systems}). 
 
 Sebbene gli ADAS abbiano incrementato i livelli di sicurezza stradale introducendo controlli basati sull'analisi dell'ambiente circostante, la loro efficacia rimane vincolata alla portata e al campo visivo dei sensori installati a bordo del singolo veicolo (quali radar, lidar e telecamere, ad esempio).
 
@@ -30,7 +25,7 @@ Lo scambio di messaggi non è limitato ad una comunicazione V2V (\textit{Vehicle
     \item \textbf{Personal ITS}: dispositivo personale che comunica con gli altri nodi informando della presenza del suo proprietario, un pedone ad esempio;
     \item \textbf{Central ITS}: componente che funge da hub centrale per la ricezione e la diffusione di messaggi non critici, che non richiedono una latenza molto bassa. Permettono quindi di gestire:
         \begin{itemize}
-            \item Sicurezza \cite[Cap.~7]{its-security-architecture}: PKI, \textit{public key infastructure}, contenente EA (\textit{Enrolment Authority}) e CA (\textit{Certificate Authority}); MA (\textit{Misbehaviour Authority}) per l'analisi dei report di misbehavior.
+            \item Sicurezza \cite[Cap.~7]{its-security-architecture}: PKI, \textit{public key infastructure}, contenente EA (\textit{Enrolment Authority}) e CA (\textit{Certificate Authority}); MA (\textit{Misbehavior Authority}) per l'analisi dei report di misbehavior.
             \item Estensione della comunicazione a distanze ancora maggiori.
         \end{itemize}
     Le segnalazioni di emergenza o la gestione del Platoon rimangono all'interno della comunicazione end-to-end.
