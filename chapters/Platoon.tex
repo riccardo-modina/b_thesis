@@ -43,13 +43,17 @@ In letteratura \cite{platoon-top}, le principali metriche per valutare il compor
 
 \`E importante per un platoon specificare l'\textit{Information Flow Topology} (IFT) [\cref{fig:com-top}], ovvero l'architettura che definisce quali nodi scambiano dati wireless con chi. Le principali topologie analizzate in letteratura includono:
 
+\todo{Meglio aggiungere nella descrizione sotto i riferimenti alle topologie di \cref{fig:com-top}.}
+
 \begin{enumerate}
-    \item \textbf{Predecessor-Following (PF)}: Ciascun veicolo $i$ riceve le informazioni esclusivamente dal nodo che lo precede ($i-1$).
-    \item \textbf{Predecessor-Leader-Following (PLF):} Ciascun veicolo $i$ riceve dati sia dal leader del platoon (veicolo in posizione $0$), sia dal proprio predecessore immediato ($i-1$).Conoscendo direttamente le intenzioni di accelerazione del leader, i follower possono coordinare le manovre.
+    \item \textbf{Predecessor-Following (PF)}: Ciascun veicolo $i$ riceve le informazioni esclusivamente dal nodo che lo precede ($i-1$);
+    \item \textbf{Predecessor-Leader-Following (PLF):} Ciascun veicolo $i$ riceve dati sia dal leader del platoon (veicolo in posizione $0$), sia dal proprio predecessore immediato ($i-1$).Conoscendo direttamente le intenzioni di accelerazione del leader, i follower possono coordinare le manovre;
     \item \textbf{Bidirectional (BD):} I veicoli scambiano informazioni sia con chi precede sia con chi segue all'interno della stringa. Richiede un coordinamento che risulta però sensibile ai ritardi di rete.
 \end{enumerate}
 
 Oltre a queste configurazioni possono essere descritte architetture più complesse. Tra queste la topologia \textbf{Bidirectional-Leader (BDL)}, che estende il modello bidirezionale aggiungendo il collegamento broadcast del leader con tutti i nodi, la \textbf{Two-Predecessor Following (TPF)}, in cui ogni veicolo riceve dati dai due nodi antecedenti ($i-1$ e $i-2$), e la sua variante estesa \textbf{Two-Predecessor-Leader Following (TPLF)}.
+
+\todo{Bene fin qui, la parte sotto è un po' riduttiva, introduci solamente il controller PATH, senza specificare da dove arriva, e \ldots in Plexe ci sono almeno 5 o 6 controllori diversi! Allarga un po' il discorso e chiudi dicento che nella tesi tu usi questo controllore che si chiama PATH e ci metti la reference all'articolo di Ramaswami (chissà se l'ho scritto giusto), a cui rimandi per i dettagli, perché i parametri che di sono in questa equazione sono `secondari' e derivano da parametri primari che controllano le risposte dinamiche dei veicoli.}
 
 All'interno di Plexe \cref{subsec:plexe} la legge di controllo longitudinale  implementata nel framework \cite{segata2014plexe} per il calcolo dell'accelerazione desiderata del veicolo $i$-esimo ($\ddot{x}_{i,\text{des}}$), è la seguente:
 \begin{equation}
