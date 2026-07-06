@@ -1,4 +1,4 @@
-Tra le diverse tipologie di misbehavior citate in precedenza \cref{sec:veremi} la classe di comportamenti anomali \textbf{Replay-Based} (\textit{Data Replay} e \textit{Disruptive}) rappresenta una delle categorie più complesse da identificare. 
+Tra le diverse tipologie di misbehavior citate in precedenza nella \cref{sec:veremi} la classe di comportamenti anomali \textbf{Replay-Based} (\textit{Data Replay} e \textit{Disruptive}) rappresenta una delle categorie più complesse da identificare. 
 
 Anomalie \textit{Replay-Based} consistono, non in un'alterazione del contenuto o della firma dei pacchetti — che rimangono validi ed autentici — ma in una riproduzione di dati legittimi catturati, o già invitati, in precedenza al fine di alterare la percezione della realtà degli altri veicoli.
 
@@ -11,30 +11,30 @@ Anomalie \textit{Replay-Based} consistono, non in un'alterazione del contenuto o
 \label{fig:tassonomia-data-replay}
 \end{figure}
 
-La tassonomia proposta in \cref{fig:tassonomia-data-replay} divide i comportamenti anomali \textit{Replay-Based} in due categorie principali, differenziate in base alle modalità operative con cui avviene la replica:
+La tassonomia proposta in \cref{fig:tassonomia-data-replay} divide i comportamenti anomali \textit{Replay-Based} in due categorie principali, differenziate in base alle modalità operative con cui avviene la replica.
 
 \begin{itemize}
     \item \textbf{Replica bit a bit}: In questo scenario, il messaggio originario viene riprodotto identico rispetto a quello ricevuto/inviato; rimangono inalterati quindi non solo il payload, ma anche gli header, i timestamp e le autenticazioni originarie. Si suddivide a sua volta in due sottocategorie in base alla sorgente del messaggio clonato:
     \begin{itemize}
         \item \textbf{Replica di messaggi di altri veicoli}: Consiste nella ritrasmissione di messaggi generati da altri nodi della rete, dopo averli ricevuti o intercettati. Può essere sia un comportamento malevolo che casuale:
         \begin{itemize}
-            \item \textbf{Spoofing}: Un attore malevolo (\textit{attacker}) replica volontariamente i messaggi legittimi di un veicolo in un momento successivo.
-            \item \textbf{Replica Casuale}: Una ritrasmissione non intenzionale del messaggio, la cui causa è  legata a malfunzionamenti harware o software del veicolo.
+            \item \textbf{Spoofing}: Un attore malevolo (\textit{attacker}) replica volontariamente i messaggi legittimi di un veicolo in un momento successivo,
+            \item \textbf{Replica Casuale}: Una ritrasmissione non intenzionale del messaggio, la cui causa è  legata a malfunzionamenti harware o software del veicolo;
         \end{itemize}
         
-        \item \textbf{Replica di messaggi propri}: Si verifica quando un nodo ritrasmette un proprio messaggio precedentemente inviato. Analogamente al caso precedente, le cause possono essere di natura sistematica (attaccchi - spoofing ad esempio) oppure casuale (malfunzionamento hardware o software).
+        \item \textbf{Replica di messaggi propri}: Si verifica quando un nodo ritrasmette un proprio messaggio precedentemente inviato. Analogamente al caso precedente, le cause possono essere di natura sistematica (attaccchi - spoofing ad esempio) oppure casuale (malfunzionamento hardware o software);
     \end{itemize}
     
     \item \textbf{Replica di dati in un NUOVO messaggio}: 
     A differenza della replica bit a bit, in questo caso il comportamento si colloca a livello applicativo. L'attore che esegue la riproduzione non clona l'intero messaggio esattamente come ricevuto/inviato, bensì estrae le informazioni contenute nel payload (ad esempio posizione, velocità, accelerazione e direzione) e le inserisce all'interno di un messaggio nuovo, regolarmente firmato e corretto dal punto di vista del protocollo (timestamp, ID sequenziale). Ciò rende questa tipologia di anomalia molto più complessa da rilevare poichè il messaggio è genuino in ogni sua parte ad eccezione della semantica dei dati. Le sorgenti dei dati replicati si distinguono in:
     
     \begin{itemize}
-        \item \textbf{Dati propri}: Il veicolo genera un nuovo messaggio inserendovi all'interno vecchie informazioni già inviate. 
+        \item \textbf{Dati propri}: Il veicolo genera un nuovo messaggio inserendovi all'interno vecchie informazioni già inviate.
         \item \textbf{Dati presi da messaggi ricevuti}: Il nodo intercetta i dati contenuti nei messaggi che esso riceve e li riutilizza all'interno delle proprie comunicazioni.
     \end{itemize}
 \end{itemize}
 
-Il lavoro presentato di seguito, per la parte di analisi live con Plexe tratterà unicamente di messaggi generati con dati replicati.
+Il lavoro presentato di seguito, per la parte di analisi `live' con Plexe tratterà unicamente di messaggi generati con dati replicati.
 L'analisi offline del dataset VeReMi invece tratta repliche di informazioni contenute in messaggi ricevuti da altri.
 
 \section{Data Replay VeReMi}
@@ -94,3 +94,4 @@ Nello specifico [\cref{fig:class-platooning}], essa è un'estensione di \texttt{
 All'atto dell'allocazione di ogni singolo messaggio (o sottoclasse), descritto in \cref{code:cmessage-messageid}, il simulatore associa \texttt{messageId} ed incrementa \texttt{nextMessageId} che essendo statico risulta condiviso tra ogni oggetto di tipo cMessasage.
 
 
+\todo{Anche questo capitolo finisce in modo troppo brusco, ci vuole una frase conclusiva che spieghi perché il codice funziona così.}
