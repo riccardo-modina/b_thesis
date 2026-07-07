@@ -19,10 +19,10 @@ La tassonomia proposta in \cref{fig:tassonomia-data-replay} divide i comportamen
         \item \textbf{Replica di messaggi di altri veicoli}: Consiste nella ritrasmissione di messaggi generati da altri nodi della rete, dopo averli ricevuti o intercettati. Può essere sia un comportamento malevolo che casuale:
         \begin{itemize}
             \item \textbf{Spoofing}: Un attore malevolo (\textit{attacker}) replica volontariamente i messaggi legittimi di un veicolo in un momento successivo,
-            \item \textbf{Replica Casuale}: Una ritrasmissione non intenzionale del messaggio, la cui causa è  legata a malfunzionamenti harware o software del veicolo;
+            \item \textbf{Replica Casuale}: Una ritrasmissione non intenzionale del messaggio, la cui causa è  legata a malfunzionamenti hardware o software del veicolo;
         \end{itemize}
         
-        \item \textbf{Replica di messaggi propri}: Si verifica quando un nodo ritrasmette un proprio messaggio precedentemente inviato. Analogamente al caso precedente, le cause possono essere di natura sistematica (attaccchi - spoofing ad esempio) oppure casuale (malfunzionamento hardware o software);
+        \item \textbf{Replica di messaggi propri}: Si verifica quando un nodo ritrasmette un proprio messaggio precedentemente inviato. Analogamente al caso precedente, le cause possono essere di natura sistematica (attacchi - spoofing ad esempio) oppure casuale (malfunzionamento hardware o software);
     \end{itemize}
     
     \item \textbf{Replica di dati in un NUOVO messaggio}: 
@@ -38,7 +38,7 @@ Il lavoro presentato di seguito, per la parte di analisi `live' con Plexe tratte
 L'analisi offline del dataset VeReMi invece tratta repliche di informazioni contenute in messaggi ricevuti da altri.
 
 \section{Data Replay VeReMi}
-All'interno del dataset VeReMi, come già citato in precedenza in \cref{sec:veremi}, i comportamenti \textit{Replay-Based} sono divisi un due categorie differenziate dal criterio di selezione del nodo target da clonare: \textit{Disruptive} e \textit{Data Replay}.
+All'interno del dataset VeReMi, \cref{sec:veremi}, i comportamenti \textit{Replay-Based} sono divisi un due categorie differenziate dal criterio di selezione del nodo target da clonare: \textit{Disruptive} e \textit{Data Replay}. Le ragioni della scelta di questi due tipi di malfunzionamento si può trovare in \cite{veremi-extension}, articolo di presentazione della versione estesa del dataset.
 
 \begin{itemize}
     \item \textit{Disruptive}: ad ogni singolo \textit{step} della simulazione, il sistema seleziona in modo casuale un veicolo del quale clonare il messaggio.
@@ -93,5 +93,6 @@ Nello specifico [\cref{fig:class-platooning}], essa è un'estensione di \texttt{
 
 All'atto dell'allocazione di ogni singolo messaggio (o sottoclasse), descritto in \cref{code:cmessage-messageid}, il simulatore associa \texttt{messageId} ed incrementa \texttt{nextMessageId} che essendo statico risulta condiviso tra ogni oggetto di tipo cMessasage.
 
+Di conseguenza, l'impiego della variabile statica condivisa garantisce che ogni \texttt{PlatooningBeacon} generato ed inviato possieda un \texttt{messageId} univoco. 
 
-\todo{Anche questo capitolo finisce in modo troppo brusco, ci vuole una frase conclusiva che spieghi perché il codice funziona così.}
+\`E importante quindi sottolineare che la natura del \textit{misbehavior Replay-Based} simulato in Plexe risulta di livello applicativo: i dati vengono copiati in un nuovo pacchetto formalmente genuino, differentemente da un replica bit a bit di livello più basso.

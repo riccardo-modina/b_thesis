@@ -7,13 +7,12 @@
 
 \begin{figure}[h!]
 \centering
-\includegraphics[width=0.8\textwidth]{images/DRD/live-performace.png}
-\caption{Istogramma del tasso di collisione in simulazioni con difesa attiva (blu) o disabilitata (rosso), platoon in isolamento. {\footnotesize Riprodotta da \cite{mds} con il permesso degli autori, Copyright 2026 Computer Communications, Elsevier.}}
+\includegraphics[width=0.8\textwidth]{images/DRD/live-performace.pdf}
+\caption{Istogramma del tasso di collisione in simulazioni con difesa attiva (blu) o disabilitata (rosso), platoon in isolamento. Una ricalibrazione del framework di simulazione in Plexe ha portato a registrare nuovi e migliori valori di accuracy relativamente ai comportamenti malevoli rilevati rispetto a \cite{mds}.}
 \label{fig:live-mds-results}
 \end{figure}
 
-I comportamenti di Data Replay, essendo quelli dove L'MDS \cref{sec:mds} ha comportato prestazioni meno efficaci, come è visibile in \cref{fig:veremi-mds-results} e \cref{fig:live-mds-results}, sono stati il focus del lavoro proposto in questa tesi. Di seguito è descritta la progettazione, lo sviluppo e la successiva validazione del sistema di \textit{Data Replay Detection} (DRD). L'obiettivo del modulo sviluppato consiste nell'identificazione delle anomalie di replicazione dati.
-
+I comportamenti di Data Replay \cite{mds}, come è visibile in \cref{fig:veremi-mds-results} nell'analisi del dataset VeReMi, sono quelli dove L'MDS, \cref{sec:mds}, ha ottenuto prestazioni meno brillanti, il focus è stato quindi un miglioramento delle stesse. Per quanto riguarda invece l'analisi sulle simulazioni eseguite con Plexe, rappresentate in \cref{fig:live-mds-results}, il sistema rileva già la totalità dei comportamenti malevoli, l'obiettivo quindi non è stato un aumento della recall ma la valutazione del nuovo componente e delle sue prestazioni in relazione a quelle dell'MDS. Di seguito è descritta la progettazione, lo sviluppo e la successiva validazione del sistema di \textit{Data Replay Detection} (DRD).
 
 
 \section{Architettura}
@@ -66,6 +65,10 @@ Il flusso di lavoro del modulo, descritto dal diagramma di attività in \cref{fi
 
 
 \section{Implementazione}
+Il modulo \textit{Data Replay Detector} (DRD) è stato configurato in due ambienti distinti permettendo così di effettuare analisi in entrambe le aree su cui è stato testato l'MDS in \cite{mds}: una valutazione  offline sul dataset VeReMi e simulazioni live con Plexe. 
+
+
+
 \subsection{Analisi su Dataset VeReMi}
 L'integrazione del modulo \textit{DataReplayDetector} (DRD) per l'analisi offline del dataset VeReMi, è stata effettuata realizzando una classe python che rappresenta la mappa definita in \cref{sec:arch-drd}, \texttt{replay\_detector.py} \cref{code:replay-detector}; tale classe definisce un metodo (\texttt{evaluate}) che permette, dato un messaggio, di valutarne la sua natura.
 
@@ -158,10 +161,89 @@ L'analisi si sviluppa quindi in due passaggi sequenziali. Inizialmente, l'intero
 
 
 
+
 \subsection{Analisi su simulazioni Plexe}
-\mytodo{da fare}
-Come è stato modificata la defense app di plexe per realizzare il DRD e fare l'analisi sulle simulazioni
+L'implementazione del DRD all'interno di Plexe passa attraverso la realizzazione della classe \texttt{CAMMemoryMap} [\cref{code:plexe-cam-map}] che realizza la mappa descritta in \cref{sec:arch-drd}.
 
+\begin{codeblock}[h!]
+    \begin{minted}{c++}
+    class CAMMemoryMap {
+    private:
+        // Chiave: Hash del payload
+        // Valore: timestamp di inserimento
+        std::unordered_map<size_t, double> memoryMap;
+    
+    public:
+        ...
+    
+        // Metodo per aggiungere hash nella mappa, ritorna vero // se inserito (contenuto nuovo), falso se già presente.
+        bool add(size_t key, double timestamp) {
+            return memoryMap.insert({key, timestamp}).second;
+        }
+    
+        // Metodo per eliminare messaggi obsoleti
+        void garbageCollect(double currentTime, double maxAgeCAMReplayDetection) {
+            for (auto it = memoryMap.begin(); it != memoryMap.end(); ) {
+                if ((currentTime - it->second) > maxAgeCAMReplayDetection) {
+                    it = memoryMap.erase(it);
+                } else {
+                    ++it;
+                }
+            }
+        }
 
+        ...
+    }
+    
+    \end{minted}
+    \caption{CAMMemoryMap.h}
+    \label{code:plexe-cam-map}
+\end{codeblock}
 
+\begin{codeblock}[h!]
+    \begin{minted}{c++}
+    void DefenseApp::onPlatoonBeacon(const CAM* cam)
+    {
+        ...
+    
+        bool isReplay = false;
+    
+        if (currentState == FOLLOWING and systemIsSafe) {
+            
+            if (defenseEnabled == DRD || defenseEnabled == ONLYDRD) {
+                auto start = std::chrono::high_resolution_clock::now();
+                
+                // Data Replay Detector
+                size_t payloadHash = calculatePayloadHash(cam);
+    
+                // garbage collection
+                camMemoryMap.garbageCollect(simTime().dbl(), maxAgeCAMReplayDetection);
+    
+                isReplay = !camMemoryMap.add(payloadHash, simTime().dbl());
+                
+                auto end = std::chrono::high_resolution_clock::now();
+                log.evalTimeDRD = std::chrono::duration<double>(end - start).count();
+            }
+    
+            if (isReplay) {
+                attack = true;
+    
+                // Log prediction as attack
+                log.mdspl = 1;
+                detectionTime = simTime().dbl();
+                traffic->setReactionTime(detectionTime - misbehaveTime);
+                logPrediction(log, log.mdspl);
+            }
+            
+            ...
+        
+    }
+    \end{minted}
+    \caption{modifiche a \texttt{DefenseApp} per realizzare il DRD}
+    \label{code:defense-app}
+\end{codeblock}
+
+\texttt{CAMMemoryMap} viene poi utilizzata per costruire la logica del DRD [\cref{sec:arch-drd}] all'interno dell'implementazione dell'MDS modificando il metodo \texttt{onPlatoonBeacon} di \texttt{DefenseApp} come descritto in \cref{code:defense-app}.
+
+L'implementazione si conclude andando a modificare i file di di rete (.ned) per andare a inserire sia il nuovo parametro relativo al massimo tempo di permanenza in mappa dei messaggi, sia i segnali necessari alla successiva analisi dei dati rilevati.
 

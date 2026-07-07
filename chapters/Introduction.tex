@@ -5,16 +5,11 @@ Il settore dei trasporti vive continuamente un'evoluzione tecnologica, il cui ul
 Tra le diverse tipologie di misbehavior la replicazione di dati, propri o precedentemente catturati, rappresenta uno dei comportamenti più complessi da rilevare per i sistemi di monitoraggio. 
 
 
+
 \section{Contributo della tesi}
 \label{sec:contributo_tesi}
+Il contributo di questa tesi si focalizza sul superamento dei limiti del sistema MDS preso in esame nei confronti degli attacchi di tipo \textit{Replay}. 
 
-\todo{Questa va rivisto alla luce dei risultati nuovi e del baco trovato, che cambia i risultati di confronto}
+A questo scopo, è stato progettato ed implementato un modulo posizionato a monte della classificazione principale, con l'obiettivo di intercettare la duplicazione dei messaggi prima che questi vengano valutati dal sistema MDS complessivo.
 
-Il contributo operativo di questa tesi ha come obiettivo il superamento dei limiti dell'MDS preso in esame nei confronti degli attacchi di tipo replay. Il sistema in esame presenta infatti una criticità: in presenza di attacchi di Data Replay estremamente rapidi, l'MDS non riesce a rilevare correttamente il messaggio come malevolo. 
-
-Per affrontare questa limitazione, il lavoro di tesi qui presentato ha sviluppato i seguenti contributi:
-\begin{itemize}
-    \item \textbf{Progettazione del Data Replay Detector (DRD)}: \`E stato progettato ed implementato un modulo specializzato, posizionato a monte della classificazione principale, con l'obiettivo di intercettare la duplicazione dei messaggi prima che questi vengano valutati dal sistema MDS complessivo;
-    \item \textbf{Analisi sul dataset VeReMi}  [\cref{sec:veremi}]: È stata verificata l'efficacia del DRD sul dataset VeReMi;
-    \item \textbf{Integrazione e validazione in Plexe} \cite{segata2014plexe}: Le medesime logiche difensive sono state integrate all'interno del framework di simulazione Plexe. Questo ha permesso di validare il comportamento del sistema in tempo reale direttamente sui veicoli coordinati.
-\end{itemize}
+Successivamente, le prestazioni del componente sono state valutate sia effettuando un'analisi offline sul dataset VeReMi [\cref{sec:veremi}], sia simulando tramite Plexe [\cref{subsec:plexe}] i comportamenti \textit{replay} malevoli, consentendo così di osservare in tempo reale il comportamento della nuova logica difensiva direttamente su platoon di veicoli.

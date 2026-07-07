@@ -1,5 +1,11 @@
-\mytodo{da completare una volta definito come presentare i risultati di plexe}
+Il nuovo componente, \textit{Data Replay Detector} \cref{ch:DRD}, introduce, nell'analisi del dataset VeReMi, un incremento nel rilevamento dei comportamenti malevoli, aumentando così la \textit{Recall} per l'attacco \textit{Data Replay}. 
+
+Nelle simulazioni Plexe, invece, dove l'MDS mostrava già un rilevamento totale degli attacchi, il DRD si inserisce come un elemento più rapido, ma altrettanto efficace, rispetto ai componenti \textit{AI} e \textit{Rule} nel rilevamento dei comportamenti \textit{replay-based}.
+
+
+
 \section{Risultati su Dataset VeReMi}
+\label{sec:veremi-results}
 
 L'analisi delle prestazioni del Data Replay Detector sul dataset VeReMi confrontano i risultati antecedenti all'aggiunta del nuovo modulo (Indicati successivamente come \textit{OLD}) con i dati ottenuti dopo l'aggiunta del DRD (Indicati successivamente con \textit{DRD}).
 
@@ -130,5 +136,92 @@ Infine, è importante sottolineare che l'aumento di comportamenti malevoli corre
 
 
 \section{Risultati su simulazioni Plexe}
+\label{sec:plexe-results}
+Le simulazioni sono state eseguite per un platoon di 4 veicoli in isolamento; i parametri delle stesse sono indicati in [\cref{tab:plexe-param}].
 
-\mytodo{da fare}
+\begin{table}[H]
+    \centering
+    \caption{Parametri simulazioni}
+    \label{tab:plexe-param}
+    \begin{tabular}{llc}
+        \toprule
+        & \textbf{Parametro} & \textbf{Valore} \\
+        \midrule
+        \multirow{13}{*}{\rotatebox[origin=c]{90}{\textbf{Scenario}}} 
+        & Tipo di strada & Autostrada a 3 corsie \\
+        & Durata simulazione & 120 s \\
+        & Tempo inizio anomalia & Uniforme tra [15, 30] s \\
+        & Controller CACC di default & PLOEG \\
+        & Headway PLOEG & 0,5 s \\
+        & Controller autonomo & ACC \\
+        & Headway ACC & 1,2 s \\
+        & Frequenza di beaconing & 10 Hz \\
+        & Dimensione del plotone & 4 \\
+        & Velocità del Leader & 100 km/h \\
+        & Ampiezza e Freq. oscillazione velocità & 5 km/h, 0,1 Hz \\
+        & Ripetizioni per esperimento & 100 \\
+        \midrule
+        \multirow{5}{*}{\rotatebox[origin=c]{90}{\textbf{Comm.}}} 
+        & Tecnologia L2 & dual radio 802.11p \\
+        & Potenza di trasmissione & 100 mW \\
+        & Broadcast MCS & 3 Mbit/s \\
+        & Unicast MCS & 12 Mbit/s \\
+        & Sensibilità in ricezione & $-94$ dBm \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+
+Le modalità di difesa prese in esame sono le seguenti:
+\begin{enumerate}
+    \item \textbf{Assenza di difesa}: Scenario di controllo in cui il convoglio è esposto agli attacchi senza alcuna contromisura attiva.
+    \item \textbf{Solo DRD}: Configurazione in cui è attivo esclusivamente il modulo progettato in questo lavoro di tesi.
+    \item \textbf{Difesa Completa (Full Def)}: L'architettura complessiva integrata, in cui il DRD opera a monte del sistema preesistente (\textit{DRD + AI-MDS + Rule-MDS}).
+\end{enumerate}
+
+\begin{table}[H]
+    \centering
+    \caption{Tasso di collisione nelle simulazioni Plexe}
+    \label{tab:plexe-results-collision-rate}
+    \begin{tabular}{llcc}
+        \toprule
+        \textbf{Attacco} & \textbf{Difensa} & \textbf{Collisioni / Simulazioni} & \textbf{Tasso di Collisione} \\
+        \midrule
+        \multirow{3}{*}{\textit{Disruptive}} 
+        & senza difesa & 176 / 300 & 58,67\% \\
+        & solo DRD    & 0 / 300   & 0,00\%  \\
+        & completa & 0 / 300   & 0,00\%  \\
+        \midrule
+        \multirow{3}{*}{\textit{Data Replay}} 
+        & senza difesa  & 191 / 300 & 63,67\% \\
+        & solo DRD    & 0 / 300   & 0,00\%  \\
+        & completa  & 0 / 300   & 0,00\%  \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+Come mostrato in \cref{fig:live-mds-results}, l'architettura MDS preesistente era già in grado di intercettare i comportamenti malevoli in questo scenario, azzerando totalmente le collisioni sia per l'attacco \textit{Disruptive} che per \textit{Data Replay}. L'introduzione del modulo \textit{Data Replay Detector}, sia utilizzato singolarmente sia integrato nella difesa completa, mantiene queste prestazioni ottimali.
+
+Tuttavia, il vero punto di forza del DRD emerge dall'analisi dei tempi di computazione della CPU richiesti per l'elaborazione dei risultati dei singoli componenti. 
+
+In particolare, il confronto è stato fatto con il classificatore AI-MDS poichè, come visibile in \cite{mds}, era il componente che intercettava maggiormente questo tipo di attachi rispetto alla parte Rule-MDS.
+
+Come riportato in \cref{tab:cpu_time_comparison}, il sistema di classificazione basato sul modello di deep learning (\textit{AI-MDS}), pur garantendo la massima accuratezza nel rilevamento, presenta un costo computazionale elevato. L'analisi dei tempi di calcolo evidenzia come L'AI richieda un tempo medio di elaborazione pari a circa $118.57$ ms per singolo campione, con picchi critici che superano i $6.4$ secondi.
+
+Al contrario, il DRD — basato su una struttura dati (mappa che funge da dizionario hash-timestamp) — intercetta la duplicazione dei messaggi più rapidamente. Il tempo medio di esecuzione del DRD si attesta infatti a soli $0.02$ ms, risultando circa quattro ordini di grandezza più rapido rispetto alla controparte neurale. 
+
+Posizionando il modulo DRD a monte dell'MDS, gli attacchi di tipo \textit{Replay} vengono prima di passare il messaggio ai componenti AI e Rule risparmiando risorse hardware e riducendo il tempo di reazione del sistema.
+
+\begin{table}[H]
+    \centering
+    \caption{Confronto dei tempi di calcolo CPU per singolo campione}
+    \label{tab:cpu_time_comparison}
+    \begin{tabular}{lcccc}
+        \toprule
+        \textbf{Componente} & \textbf{Media} & \textbf{Minimo} & \textbf{Massimo} \\
+        \midrule
+        DRD (Hash Map)       & 0,02 ms   & 0,01 ms   & 0,74 ms   \\
+        AI (Rete Neurale)   & 118,57 ms & 61,56 ms  & 6.418,80 ms \\
+        \bottomrule
+    \end{tabular}
+\end{table}
