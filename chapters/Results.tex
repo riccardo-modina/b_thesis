@@ -13,39 +13,40 @@ Per valutare l'efficacia delle modifiche apportate sono state valutate le seguen
 
 Metriche relative alla \textit{Confusion Matrix}:
 \begin{itemize}
-    \item \textbf{Veri positivi (TP)}: Il sistema ha classificato correttamente un messaggio malevolo.
-    \item \textbf{Falsi Positivi (FP)}: Il sistema ha predetto un attacco quando invece era genuino.
-    \item \textbf{Falsi Negativi (FN)}: Il sistema non ha identificato un messaggio malevolo, classificandolo scorrettamente come genuino.
+    \item \textbf{Veri positivi (TP)}: Il sistema ha classificato correttamente un messaggio malevolo;
+    \item \textbf{Falsi Positivi (FP)}: Il sistema ha predetto un attacco quando invece era genuino;
+    \item \textbf{Falsi Negativi (FN)}: Il sistema non ha identificato un messaggio malevolo, classificandolo scorrettamente come genuino;
     \item \textbf{Veri Negativi (TN)}: Il sistema ha classificato correttamente un messaggio come genuino.
 \end{itemize}
 
 Metriche aggregate:
 \begin{itemize}
-    \item \textbf{Precision}: definisce su tutti i casi classificati come malevoli, quanti di essi lo erano veramente.
+    \item \textbf{Precision}: definisce su tutti i casi classificati come malevoli, quanti di essi lo erano veramente:
     \begin{equation*}
         \text{Precision} = \frac{\text{TP}}{\text{TP} + \text{FP}}
     \end{equation*}
     
-    \item \textbf{Recall}: valuta quanti messaggi malevoli il sistema ha rilevato, sul totale degli stessi.
+    \item \textbf{Recall}: valuta quanti messaggi malevoli il sistema ha rilevato, sul totale degli stessi:
     \begin{equation*}
         \text{Recall} = \frac{\text{TP}}{\text{TP} + \text{FN}}
     \end{equation*}
     
-    \item \textbf{F1-Score:} È la media armonica tra Precision e Recall.
+    \item \textbf{F1-Score:} È la media armonica tra Precision e Recall:
     \begin{equation*}
         \text{F1-Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2\text{TP}}{2\text{TP} + \text{FP} + \text{FN}}
     \end{equation*}
 \end{itemize}
 
-\begin{figure}[h!]
+\begin{figure}[ht!]
     \centering
     \includegraphics[width=0.85\textwidth]{images/DRD/cm.pdf}
-    \caption{Matrice di confusione.}
+    \caption{Matrice di confusione.
+    \todo{Io userei sempre Confusion Matrix, e la caption deve essere più esplicativa, come minimo dicendo a cosa si riferisce la confusion matrix. Inoltre \ldots perché è più alta che larga? Brutta!!}}
     \label{fig:confusion-matrix}
 \end{figure}
 
 
-\begin{figure}[h!]
+\begin{figure}[ht!]
     \centering
     \includegraphics[width=0.7\textwidth]{images/DRD/results-veremi-dis.pdf}
     \caption{Risultati DRD a confronto con OLD - Disruptive.}
@@ -54,7 +55,7 @@ Metriche aggregate:
 
 La \cref{tab:confronto_disruptive} riporta le metriche calcolate sullo scenario di attacco \textit{Disruptive}. Come si evince dai dati, il modello mantiene le prestazioni  ottimali già presenti prima della modifica.
 
-\begin{table}[H]
+\begin{table}[ht]
     \centering
     \caption{Confronto delle prestazioni attacco \textit{Disruptive}}
     \label{tab:confronto_disruptive}
@@ -77,14 +78,14 @@ La \cref{tab:confronto_disruptive} riporta le metriche calcolate sullo scenario 
 
 I benefici dell'introduzione del DRD si mostrano valutando l'attacco \textit{Data Replay}.
 
-\begin{figure}[h!]
+\begin{figure}[ht]
     \centering
     \includegraphics[width=0.7\textwidth]{images/DRD/results-veremi-dr.pdf}
     \caption{Risultati DRD a confronto con OLD - DataReplay.}
     \label{fig:results-veremi-dr}
 \end{figure}
 
-\begin{table}[H]
+\begin{table}[ht]
     \centering
     \caption{Confronto delle prestazioni attacco \textit{Data Replay} ($tl = 8$)}
     \label{tab:confronto_datareplay}
@@ -106,7 +107,7 @@ I benefici dell'introduzione del DRD si mostrano valutando l'attacco \textit{Dat
 
 Come descritto in \cref{tab:confronto_datareplay}, l'utilizzo del DRD porta ad un aumento dei messaggi individuati come malevoli (+38.332), riducendo parallelamente i Falsi Negativi (da 45.900 a soli 7.568). Questo comporta un aumento della \textit{Recall}, dal 92,37\% al 98,74\%, portando così l'\textit{F1-Score} a 97,92\%.
 
-\begin{table}[H]
+\begin{table}[ht]
     \centering
     \caption{Confronto dei Falsi Positivi sulle righe genuine}
     \label{tab:confronto_false_positives}
@@ -127,11 +128,6 @@ Come descritto in \cref{tab:confronto_datareplay}, l'utilizzo del DRD porta ad u
     \end{tabular}
 \end{table}
 Infine, è importante sottolineare che l'aumento di comportamenti malevoli correttamente rilevati non è correlato ad un aumento di falsi positivi, come visibile in  \cref{tab:confronto_false_positives}.
-
-
-
-
-
 
 
 
@@ -174,12 +170,12 @@ Le simulazioni sono state eseguite per un platoon di 4 veicoli in isolamento; i 
 
 Le modalità di difesa prese in esame sono le seguenti:
 \begin{enumerate}
-    \item \textbf{Assenza di difesa}: Scenario di controllo in cui il convoglio è esposto agli attacchi senza alcuna contromisura attiva.
-    \item \textbf{Solo DRD}: Configurazione in cui è attivo esclusivamente il modulo progettato in questo lavoro di tesi.
+    \item \textbf{Assenza di difesa}: Scenario di controllo in cui il convoglio è esposto agli attacchi senza alcuna contromisura attiva;
+    \item \textbf{Solo DRD}: Configurazione in cui è attivo esclusivamente il modulo progettato in questo lavoro di tesi;
     \item \textbf{Difesa Completa (Full Def)}: L'architettura complessiva integrata, in cui il DRD opera a monte del sistema preesistente (\textit{DRD + AI-MDS + Rule-MDS}).
 \end{enumerate}
 
-\begin{table}[H]
+\begin{table}[ht]
     \centering
     \caption{Tasso di collisione nelle simulazioni Plexe}
     \label{tab:plexe-results-collision-rate}

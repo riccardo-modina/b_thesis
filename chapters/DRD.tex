@@ -1,11 +1,11 @@
-\begin{figure}[h!]
+\begin{figure}[ht!]
 \centering
 \includegraphics[width=0.8\textwidth]{images/DRD/offline-performance.png}
 \caption{Precision, Recall e F1-Score valutate sul dataset VeReMi del MDS. {\footnotesize Riprodotta da \cite{mds} con il permesso degli autori, Copyright 2026 Computer Communications, Elsevier.}}
 \label{fig:veremi-mds-results}
 \end{figure}
 
-\begin{figure}[h!]
+\begin{figure}[htbp!]
 \centering
 \includegraphics[width=0.8\textwidth]{images/DRD/live-performace.pdf}
 \caption{Istogramma del tasso di collisione in simulazioni con difesa attiva (blu) o disabilitata (rosso), platoon in isolamento. Una ricalibrazione del framework di simulazione in Plexe ha portato a registrare nuovi e migliori valori di accuracy relativamente ai comportamenti malevoli rilevati rispetto a \cite{mds}.}
@@ -19,7 +19,7 @@ I comportamenti di Data Replay \cite{mds}, come è visibile in \cref{fig:veremi-
 \label{sec:arch-drd}
 Il \textit{Data Reply Detector} (DRD) nell'architettura dell'MDS è posizionato antecedentemente alle logiche di valutazione già presenti descritte in \cref{sec:mds}.
 
-\begin{figure}[h!]
+\begin{figure}[ht!]
     \centering
     \includegraphics[width=0.6\textwidth]{images/DRD/drd-pos.pdf}
     \caption{Posizionamento del Data Reply Detector all'interno dell'architettura dell'MDS.}
@@ -34,14 +34,14 @@ Il funzionamento del \textit{Data Reply Detector} si basa sull'analisi delle inf
 
 L'introduzione del timestamp come valore associato è fondamentale per la rimozione rimozione dei messaggi considerati obsoleti. L'MDS già di per se rileva correttamente la maggior parte di comportamenti \textit{Replay-Based}, fa però più fatica a rilevare quelli che sono molto rapidi, ossia le informazioni ripetute arrivano con una differenza temporale minima rispetto al messaggio genuino \cite{mds}. Per questo motivo si è deciso per il DRD di impostare, come finestra temporale al di fuori della quale un messaggio è considerato obsoleto, un intervallo di cinque secondi.
 
-\begin{figure}[h!]
+\begin{figure}[ht!]
     \centering
     \includegraphics[width=0.6\textwidth]{images/DRD/activity-drd.pdf}
     \caption{Diagramma di attività del modulo Data Reply Detector.}
     \label{fig:DRD_activity_diagram}
 \end{figure}
 
-Il flusso di lavoro del modulo, descritto dal diagramma di attività in \cref{fig:DRD_activity_diagram}, è il seguente:
+Il flusso di lavoro del modulo, descritto dal diagramma di attività in \cref{fig:DRD_activity_diagram}, è il seguente.
 \begin{enumerate}
     \item \textbf{Calcolo hash del payload}: All'arrivo di un nuovo messaggio CAM, il sistema estrae il payload e ne calcola un hash univoco.
     \item \textbf{Rimozione messaggi obsoleti}: un messaggio è considerato obsoleto se la sua ricezione è avvenuta più di cinque secondi prima dell'istante di valutazione.
@@ -55,24 +55,14 @@ Il flusso di lavoro del modulo, descritto dal diagramma di attività in \cref{fi
 
 
 
-
-
-
-
-
-
-
-
-
 \section{Implementazione}
 Il modulo \textit{Data Replay Detector} (DRD) è stato configurato in due ambienti distinti permettendo così di effettuare analisi in entrambe le aree su cui è stato testato l'MDS in \cite{mds}: una valutazione  offline sul dataset VeReMi e simulazioni live con Plexe. 
-
 
 
 \subsection{Analisi su Dataset VeReMi}
 L'integrazione del modulo \textit{DataReplayDetector} (DRD) per l'analisi offline del dataset VeReMi, è stata effettuata realizzando una classe python che rappresenta la mappa definita in \cref{sec:arch-drd}, \texttt{replay\_detector.py} \cref{code:replay-detector}; tale classe definisce un metodo (\texttt{evaluate}) che permette, dato un messaggio, di valutarne la sua natura.
 
-\begin{codeblock}[h!]
+\begin{codeblock}[ht!]
     \begin{minted}{python}
     class DataReplayDetector:
 
@@ -107,7 +97,7 @@ Per effettuare la valutazione viene associato ad ogni nodo ricevente (\texttt{rc
 
 \subsubsection{Modifiche a pevalmds\_offline.py}
 
-\begin{codeblock}[h!]
+\begin{codeblock}[ht!]
     \begin{minted}{python}
     from replay_detector import DataReplayDetector
   
@@ -146,18 +136,11 @@ Per effettuare la valutazione viene associato ad ogni nodo ricevente (\texttt{rc
 
 Si è resa necessaria una ristrutturazione [\cref{code:peval}] del flusso di esecuzione per risolvere due problemi:
 \begin{itemize}
-    \item \textbf{Analisi a coppie}: Originariamente, i messaggi erano valutate per coppie di mittente-destinatario. Tale approccio impedisce l'identificazione di attacchi in cui lo stesso messaggio viene replicato da un terzo attore, l'analisi deve essere quindi fatta indipendentemente dalle coppie.
+    \item \textbf{Analisi a coppie}: Originariamente, i messaggi erano valutate per coppie di mittente-destinatario. Tale approccio impedisce l'identificazione di attacchi in cui lo stesso messaggio viene replicato da un terzo attore, l'analisi deve essere quindi fatta indipendentemente dalle coppie;
     \item \textbf{Ordinamento Temporale}: Per permettere il corretto funzionamento della finestra temporale del DRD, i messaggi devono essere processati in ordine cronologico di arrivo.
 \end{itemize}
 
 L'analisi si sviluppa quindi in due passaggi sequenziali. Inizialmente, l'intero insieme di messaggi viene ordinato cronologicamente rispetto al \texttt{sendTime}. Su questo flusso ordinato viene eseguito il \textit{DataReplayDetector} che classifica ogni messaggio. Successivamente, durante la fase di valutazione dei moduli \texttt{AI-MDS} e \texttt{Rule-MDS}, il sistema valuta se il messaggio era stato precedentemente definito come malevolo. Se il DRD ha marcato il CAM come duplicato, la predizione viene forzata ad attacco, bypassando la valutazione dell'MDS.
-
-
-
-
-
-
-
 
 
 
