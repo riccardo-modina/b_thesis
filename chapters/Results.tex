@@ -11,13 +11,20 @@ L'analisi delle prestazioni del Data Replay Detector sul dataset VeReMi confront
 
 Per valutare l'efficacia delle modifiche apportate sono state valutate le seguenti metriche:
 
-Metriche relative alla \textit{Confusion Matrix}:
+Metriche relative alla \textit{Confusion Matrix} \cref{fig:confusion-matrix}:
 \begin{itemize}
     \item \textbf{Veri positivi (TP)}: Il sistema ha classificato correttamente un messaggio malevolo;
     \item \textbf{Falsi Positivi (FP)}: Il sistema ha predetto un attacco quando invece era genuino;
     \item \textbf{Falsi Negativi (FN)}: Il sistema non ha identificato un messaggio malevolo, classificandolo scorrettamente come genuino;
     \item \textbf{Veri Negativi (TN)}: Il sistema ha classificato correttamente un messaggio come genuino.
 \end{itemize}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.85\textwidth]{images/Results/cm.pdf}
+    \caption{Confusion Matrix per le performance di classificazione nei seguenti scenari: Messaggio Genuino ($gen$), Disruptive ($Dis$) e Data Replay ($D_{rep}$).}
+\label{fig:confusion-matrix}
+\end{figure}
 
 Metriche aggregate:
 \begin{itemize}
@@ -36,56 +43,41 @@ Metriche aggregate:
         \text{F1-Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2\text{TP}}{2\text{TP} + \text{FP} + \text{FN}}
     \end{equation*}
 \end{itemize}
-    
-\begin{figure}[ht!]
-    \centering
-    \includegraphics[width=0.85\textwidth]{images/Results/cm.pdf}
-    \caption{Confusion Matrix per le performance di classificazione nei seguenti scenari: Messaggio Genuino ($gen$), Disruptive ($Dis$) e Data Replay ($D_{rep}$).}
-\label{fig:confusion-matrix}
-
-\end{figure}
-
-
-\begin{figure}[ht!]
-    \centering
-    \includegraphics[width=0.7\textwidth]{images/Results/results-veremi-dis.pdf}
-    \caption{Risultati DRD a confronto con OLD - Disruptive.}
-    \label{fig:results-veremi-dis}
-\end{figure}
 
 La \cref{tab:confronto_disruptive} riporta le metriche calcolate sullo scenario di attacco \textit{Disruptive}. Come si evince dai dati, il modello mantiene le prestazioni  ottimali già presenti prima della modifica.
 
-\begin{table}[ht]
+\begin{table}[H]
     \centering
-    \caption{Confronto delle prestazioni attacco \textit{Disruptive}}
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \small
+        \begin{tabular}{lcc}
+            \toprule
+            \textbf{Metrica} & \textbf{DRD} & \textbf{OLD} \\
+            \midrule
+            Veri Positivi    & 557.845 & 557.841 \\
+            Falsi Positivi   & 17.852  & 17.901  \\
+            Falsi Negativi   & 24      & 28      \\
+            Veri Negativi    & 1.649.927 & 1.649.878 \\
+            \midrule
+            Precision         & 96,90\% & 96,89\% \\
+            Recall            & 99,99\% & 99,99\% \\
+            F1-Score          & 98,42\% & 98,42\% \\
+            \bottomrule
+        \end{tabular}
+    \end{minipage}
+    \hfill 
+    \begin{minipage}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{images/Results/results-veremi-dis.pdf}
+    \end{minipage}
+    \caption{Confronto delle prestazioni (sinistra) e rappresentazione grafica delle metriche aggregate (destra) per l'attacco \textit{Disruptive}. Le barre indicano, da sinistra a destra, Precision, Recall e F1-Score per gli scenari OLD e DRD.}
     \label{tab:confronto_disruptive}
-    \begin{tabular}{lcc}
-        \toprule
-        \textbf{Metrica} & \textbf{DRD} & \textbf{OLD} \\
-        \midrule
-        Veri Positivi    & 557.845 & 557.841 \\
-        Falsi Positivi   & 17.852  & 17.901  \\
-        Falsi Negativi    & 24      & 28      \\
-        Veri Negativi    & 1.649.927 & 1.649.878 \\
-        \midrule
-        Precision         & 96,90\% & 96,89\% \\
-        Recall            & 99,99\% & 99,99\% \\
-        F1-Score          & 98,42\% & 98,42\% \\
-        \bottomrule
-    \end{tabular}
 \end{table}
-
 
 I benefici dell'introduzione del DRD si mostrano valutando l'attacco \textit{Data Replay}.
 
-\begin{figure}[ht]
-    \centering
-    \includegraphics[width=0.7\textwidth]{images/Results/results-veremi-dr.pdf}
-    \caption{Risultati DRD a confronto con OLD - DataReplay.}
-    \label{fig:results-veremi-dr}
-\end{figure}
-
-\begin{table}[ht]
+\begin{table}[H]
     \centering
     \caption{Confronto delle prestazioni attacco \textit{Data Replay} ($tl = 8$)}
     \label{tab:confronto_datareplay}
@@ -105,9 +97,15 @@ I benefici dell'introduzione del DRD si mostrano valutando l'attacco \textit{Dat
     \end{tabular}
 \end{table}
 
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.7\textwidth]{images/Results/results-veremi-dr.pdf}
+    \label{fig:results-veremi-dr}
+\end{figure}
+
 Come descritto in \cref{tab:confronto_datareplay}, l'utilizzo del DRD porta ad un aumento dei messaggi individuati come malevoli (+38.332), riducendo parallelamente i Falsi Negativi (da 45.900 a soli 7.568). Questo comporta un aumento della \textit{Recall}, dal 92,37\% al 98,74\%, portando così l'\textit{F1-Score} a 97,92\%.
 
-\begin{table}[ht]
+\begin{table}[h!]
     \centering
     \caption{Confronto dei Falsi Positivi sulle righe genuine}
     \label{tab:confronto_false_positives}
@@ -131,38 +129,59 @@ Infine, è importante sottolineare che l'aumento di comportamenti malevoli corre
 
 
 
+
+
+
+
+
+
+
+
+
 \section{Risultati su simulazioni Plexe}
 \label{sec:plexe-results}
-Le simulazioni sono state eseguite per un platoon di 4 veicoli in isolamento; i parametri delle stesse sono indicati in [\cref{tab:plexe-param}].
+Le simulazioni sono state eseguite per un platoon di 4 veicoli in isolamento; i parametri di scenario e di comunicazione sono indicati rispettivamente in \cref{tab:plexe-param-scenario} e \cref{tab:plexe-param-comm}.
 
-\begin{table}[H]
+
+\begin{table}[!h]
     \centering
-    \caption{Parametri simulazioni}
-    \label{tab:plexe-param}
-    \begin{tabular}{llc}
+    \footnotesize
+    \caption{Parametri dello Scenario}
+    \label{tab:plexe-param-scenario}
+    \begin{tabular}{lc}
         \toprule
-        & \textbf{Parametro} & \textbf{Valore} \\
+        \textbf{Parametro} & \textbf{Valore} \\
         \midrule
-        \multirow{13}{*}{\rotatebox[origin=c]{90}{\textbf{Scenario}}} 
-        & Tipo di strada & Autostrada a 3 corsie \\
-        & Durata simulazione & 120 s \\
-        & Tempo inizio anomalia & Uniforme tra [15, 30] s \\
-        & Controller CACC di default & PLOEG \\
-        & Headway PLOEG & 0,5 s \\
-        & Controller autonomo & ACC \\
-        & Headway ACC & 1,2 s \\
-        & Frequenza di beaconing & 10 Hz \\
-        & Dimensione del plotone & 4 \\
-        & Velocità del Leader & 100 km/h \\
-        & Ampiezza e Freq. oscillazione velocità & 5 km/h, 0,1 Hz \\
-        & Ripetizioni per esperimento & 100 \\
+        Tipo di strada & Autostrada a 3 corsie \\
+        Durata simulazione & 120 s \\
+        Tempo inizio anomalia & Uniforme tra [15, 30] s \\
+        Controller CACC di default & PLOEG \\
+        Headway PLOEG & 0,5 s \\
+        Controller autonomo & ACC \\
+        Headway ACC & 1,2 s \\
+        Frequenza di beaconing & 10 Hz \\
+        Dimensione del plotone & 4 \\
+        Velocità del Leader & 100 km/h \\
+        Ampiezza e Freq. oscillazione velocità & 5 km/h, 0,1 Hz \\
+        Ripetizioni per esperimento & 100 \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\begin{table}[!h]
+    \centering
+    \footnotesize
+    \caption{Parametri di Comunicazione}
+    \label{tab:plexe-param-comm}
+    \begin{tabular}{lc}
+        \toprule
+        \textbf{Parametro} & \textbf{Valore} \\
         \midrule
-        \multirow{5}{*}{\rotatebox[origin=c]{90}{\textbf{Comm.}}} 
-        & Tecnologia L2 & dual radio 802.11p \\
-        & Potenza di trasmissione & 100 mW \\
-        & Broadcast MCS & 3 Mbit/s \\
-        & Unicast MCS & 12 Mbit/s \\
-        & Sensibilità in ricezione & $-94$ dBm \\
+        Tecnologia L2 & dual radio 802.11p \\
+        Potenza di trasmissione & 100 mW \\
+        Broadcast MCS & 3 Mbit/s \\
+        Unicast MCS & 12 Mbit/s \\
+        Sensibilità in ricezione & $-94$ dBm \\
         \bottomrule
     \end{tabular}
 \end{table}
@@ -175,7 +194,7 @@ Le modalità di difesa prese in esame sono le seguenti:
     \item \textbf{Difesa Completa (Full Def)}: L'architettura complessiva integrata, in cui il DRD opera a monte del sistema preesistente (\textit{DRD + AI-MDS + Rule-MDS}).
 \end{enumerate}
 
-\begin{table}[ht]
+\begin{table}[!h]
     \centering
     \caption{Tasso di collisione nelle simulazioni Plexe}
     \label{tab:plexe-results-collision-rate}
@@ -206,9 +225,9 @@ Come riportato in \cref{tab:cpu_time_comparison}, il sistema di classificazione 
 
 Al contrario, il DRD — basato su una struttura dati (mappa che funge da dizionario hash-timestamp) — intercetta la duplicazione dei messaggi più rapidamente. Il tempo medio di esecuzione del DRD si attesta infatti a soli $0.02$ ms, risultando circa quattro ordini di grandezza più rapido rispetto alla controparte neurale. 
 
-Posizionando il modulo DRD a monte dell'MDS, gli attacchi di tipo \textit{Replay} vengono prima di passare il messaggio ai componenti AI e Rule risparmiando risorse hardware e riducendo il tempo di reazione del sistema.
+Posizionando il modulo DRD a monte dell'MDS, gli attacchi di tipo \textit{Replay} vengono intercettati prima di passare il messaggio ai componenti AI e Rule risparmiando risorse hardware e riducendo il tempo di reazione del sistema.
 
-\begin{table}[H]
+\begin{table}[!h]
     \centering
     \caption{Confronto dei tempi di calcolo CPU per singolo campione}
     \label{tab:cpu_time_comparison}
@@ -222,6 +241,10 @@ Posizionando il modulo DRD a monte dell'MDS, gli attacchi di tipo \textit{Replay
     \end{tabular}
 \end{table}
 
+Per analizzare nel dettaglio la distribuzione di tali tempi di elaborazione, sono state prodotte le \cref{fig:results-plexe-kde,fig:results-plexe-bp}.
+
+In \cref{fig:results-plexe-kde} viene mostrata la stima della densità di kernel (KDE) dei tempi di elaborazione. Si osserva che la curva relativa al modulo DRD è distribuita attorno a $10^{-2}$ ms. Al contrario, la distribuzione dell'AI-MDS è costruita attorno a $10^{2}$ ms.
+
 \begin{figure}[h!]
     \centering
     \includegraphics[width=0.9\textwidth]{images/Results/kde.png}
@@ -229,16 +252,16 @@ Posizionando il modulo DRD a monte dell'MDS, gli attacchi di tipo \textit{Replay
     \label{fig:results-plexe-kde}
 \end{figure}
 
-\begin{figure}[h!]
+La \cref{fig:results-plexe-bp} illustra il medesimo confronto tramite un diagramma \textit{Box Plot}, evidenziando in modo chiaro la netta separazione tra le due distribuzioni e la differente scala dei tempi richiesti per l'elaborazione di ciascun componente.
+
+\clearpage
+
+\begin{figure}[H]
     \centering
     \includegraphics[width=0.9\textwidth]{images/Results/bp.png}
     \caption{Box plot comparativo dei tempi di elaborazione della CPU.}
     \label{fig:results-plexe-bp}
 \end{figure}
 
-Per analizzare nel dettaglio la distribuzione di tali tempi di elaborazione, sono state prodotte le \cref{fig:results-plexe-kde,fig:results-plexe-bp}.
 
-In \cref{fig:results-plexe-kde} viene mostrata la stima della densità di kernel (KDE) dei tempi di elaborazione. Si osserva che la curva relativa al modulo DRD è distribuita attorno a $10^{-2}$ ms. Al contrario, la distribuzione dell'AI-MDS è costruita attorno a $10^{2}$ ms.
-
-La \cref{fig:results-plexe-bp} illustra il medesimo confronto tramite un diagramma \textit{Box Plot}, evidenziando in modo chiaro la netta separazione tra le due distribuzioni e la differente scala dei tempi richiesti per l'elaborazione di ciascun componente.
 
