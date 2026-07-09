@@ -36,19 +36,19 @@ Metriche aggregate:
         \text{F1-Score} = 2 \times \frac{\text{Precision} \times \text{Recall}}{\text{Precision} + \text{Recall}} = \frac{2\text{TP}}{2\text{TP} + \text{FP} + \text{FN}}
     \end{equation*}
 \end{itemize}
-
+    
 \begin{figure}[ht!]
     \centering
-    \includegraphics[width=0.85\textwidth]{images/DRD/cm.pdf}
-    \caption{Matrice di confusione.
-    \todo{Io userei sempre Confusion Matrix, e la caption deve essere più esplicativa, come minimo dicendo a cosa si riferisce la confusion matrix. Inoltre \ldots perché è più alta che larga? Brutta!!}}
-    \label{fig:confusion-matrix}
+    \includegraphics[width=0.85\textwidth]{images/Results/cm.pdf}
+    \caption{Confusion Matrix per le performance di classificazione nei seguenti scenari: Messaggio Genuino ($gen$), Disruptive ($Dis$) e Data Replay ($D_{rep}$).}
+\label{fig:confusion-matrix}
+
 \end{figure}
 
 
 \begin{figure}[ht!]
     \centering
-    \includegraphics[width=0.7\textwidth]{images/DRD/results-veremi-dis.pdf}
+    \includegraphics[width=0.7\textwidth]{images/Results/results-veremi-dis.pdf}
     \caption{Risultati DRD a confronto con OLD - Disruptive.}
     \label{fig:results-veremi-dis}
 \end{figure}
@@ -80,7 +80,7 @@ I benefici dell'introduzione del DRD si mostrano valutando l'attacco \textit{Dat
 
 \begin{figure}[ht]
     \centering
-    \includegraphics[width=0.7\textwidth]{images/DRD/results-veremi-dr.pdf}
+    \includegraphics[width=0.7\textwidth]{images/Results/results-veremi-dr.pdf}
     \caption{Risultati DRD a confronto con OLD - DataReplay.}
     \label{fig:results-veremi-dr}
 \end{figure}
@@ -217,7 +217,28 @@ Posizionando il modulo DRD a monte dell'MDS, gli attacchi di tipo \textit{Replay
         \textbf{Componente} & \textbf{Media} & \textbf{Minimo} & \textbf{Massimo} \\
         \midrule
         DRD (Hash Map)       & 0,02 ms   & 0,01 ms   & 0,74 ms   \\
-        AI (Rete Neurale)   & 118,57 ms & 61,56 ms  & 6.418,80 ms \\
+        AI (Rete Neurale)   & 124.12 ms & 59.20 ms  & 694.48 ms \\
         \bottomrule
     \end{tabular}
 \end{table}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/Results/kde.png}
+    \caption{Stima della densità di kernel (KDE) dei tempi di elaborazione CPU per i moduli DRD e AI-MDS.}
+    \label{fig:results-plexe-kde}
+\end{figure}
+
+\begin{figure}[h!]
+    \centering
+    \includegraphics[width=0.9\textwidth]{images/Results/bp.png}
+    \caption{Box plot comparativo dei tempi di elaborazione della CPU.}
+    \label{fig:results-plexe-bp}
+\end{figure}
+
+Per analizzare nel dettaglio la distribuzione di tali tempi di elaborazione, sono state prodotte le \cref{fig:results-plexe-kde,fig:results-plexe-bp}.
+
+In \cref{fig:results-plexe-kde} viene mostrata la stima della densità di kernel (KDE) dei tempi di elaborazione. Si osserva che la curva relativa al modulo DRD è distribuita attorno a $10^{-2}$ ms. Al contrario, la distribuzione dell'AI-MDS è costruita attorno a $10^{2}$ ms.
+
+La \cref{fig:results-plexe-bp} illustra il medesimo confronto tramite un diagramma \textit{Box Plot}, evidenziando in modo chiaro la netta separazione tra le due distribuzioni e la differente scala dei tempi richiesti per l'elaborazione di ciascun componente.
+
