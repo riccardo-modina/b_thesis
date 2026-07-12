@@ -23,19 +23,19 @@
 \setbeamertemplate{navigation symbols}{}
 \setbeamercolor{frametitle}{bg=normal text.bg, fg=black}
 \makeatletter
-\setbeamertemplate{frametitle}{%
-  \nointerlineskip%
-  \begin{beamercolorbox}[%
-      wd=\paperwidth,%
-      sep=0pt,%
-      leftskip=\metropolis@frametitle@padding,%
-      rightskip=\metropolis@frametitle@padding,%
-    ]{frametitle}%
-  \metropolis@frametitlestrut@start%
-  \insertframetitle%
-  \nolinebreak%
-  \metropolis@frametitlestrut@end%
-  \end{beamercolorbox}%
+\setbeamertemplate{frametitle}{
+  \nointerlineskip
+  \begin{beamercolorbox}[
+      wd=\paperwidth,
+      sep=0pt,
+      leftskip=\metropolis@frametitle@padding,
+      rightskip=\metropolis@frametitle@padding,
+    ]{frametitle}
+  \metropolis@frametitlestrut@start
+  \insertframetitle
+  \nolinebreak
+  \metropolis@frametitlestrut@end
+  \end{beamercolorbox}
   \nointerlineskip
   \vspace*{-0.2ex}
   \usebeamercolor[fg]{title separator}
@@ -133,5 +133,16 @@
     \end{itemize}      
 \end{frame}
 
+\section{Contributo della Tesi}
+
+\begin{frame}{Contributo della Tesi}
+    \begin{block}{Contributi}
+        \begin{itemize}
+            \item \textbf{Progettazione}: sviluppo di un rilevatore \textit{lightweight} mirato all'intercettazione rapida di misbehavior replay-based: \textit{Data Replay} e \textit{Disruptive}.
+            \item \textbf{Implementazione}: integrazione del nuovo modulo e revisione della valutazione dell'AI-MDS preesistente.
+            \item \textbf{Valutazione delle Performance}: analisi del modulo proposto tramite valutazione del dataset VeReMi e simulazioni di platoon in Plexe.
+        \end{itemize}
+    \end{block}
+\end{frame}
 
 \end{document}
