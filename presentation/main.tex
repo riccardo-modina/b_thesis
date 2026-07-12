@@ -171,7 +171,7 @@
         \begin{column}{0.55\textwidth}
             \begin{itemize}
                 \item \textbf{Struttura (Hash Map)}: associa l'hash del payload (chiave) al suo \textit{timestamp} di ricezione (valore).
-                \item \textbf{Valutazione}: se l'hash esiste già, il messaggio è replicato; altrimenti viene aggunto in memoria e prosegue per essere valutato dagli altri moduli.
+                \item \textbf{Valutazione}: se l'hash esiste già, il messaggio è replicato; altrimenti viene aggiunto in memoria e prosegue per essere valutato dagli altri moduli.
                 \item \textbf{Pulizia}: rimozione, prima della valutazione, dei messaggi ricevuti da più di 5 secondi.
             \end{itemize}
         \end{column}
@@ -180,6 +180,66 @@
                 \centering
                 \includegraphics[width=1.1\textwidth]{DRD/activity-drd.pdf}
             \end{figure}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+
+
+
+\section{Configurazione delle valutazioni}
+
+\begin{frame}{Analisi Offline: Dataset VeReMi}
+    \begin{itemize}
+        \item \textbf{Il Dataset}: \textit{Vehicular Reference Misbehavior} (VeReMi), composto da messaggi veicolari generati in uno scenario urbano simulato (città di Lussemburgo).
+        \item \textbf{Focus}: analisi mirata agli attacchi \textit{Replay-Based} (Data Replay e Disruptive).
+        \item \textbf{Metriche di Valutazione}:
+        \begin{itemize}
+            \item \underline{Precision}: percentuale di messaggi bloccati che erano realmente attacchi.
+            \item \underline{Recall}: percentuale di attacchi reali intercettati dal sistema.
+            \item \underline{F1-Score}: media armonica tra le due metriche precedenti.
+        \end{itemize}
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Simulazioni Live: Plexe}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item \textbf{Ambiente e Obiettivo}: simulazioni in Plexe focalizzate ancora su comportamenti \textit{Replay-Based}.
+                \item \textbf{Metriche di Valutazione}: \underline{Collision Rate}: \% di simulazioni con collisioni; \underline{Tempo di Reazione}: latenza della difesa: $T_{Rilevamento} - T_{Attacco}$.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \centering
+            \textbf{Scenario} \vspace{0.1cm}
+            
+            \resizebox{0.95\textwidth}{!}{
+            \begin{tabular}{lc}
+                \toprule
+                \textbf{Parametro} & \textbf{Valore} \\
+                \midrule
+                Ambiente & Autostrada a 3 corsie \\
+                Platoon & 4 veicoli a 100 km/h \\
+                CACC & PLOEG (Headway 0.5 s) \\
+                Ripetizioni & 100 \\
+                \bottomrule
+            \end{tabular}
+            }
+            
+            \vspace{0.4cm}
+            \textbf{Comunicazione} \vspace{0.1cm}
+            
+            \resizebox{0.95\textwidth}{!}{
+            \begin{tabular}{lc}
+                \toprule
+                \textbf{Parametro} & \textbf{Valore} \\
+                \midrule
+                L2 & dual radio 802.11p \\
+                Beaconing & 10 Hz \\
+                \bottomrule
+            \end{tabular}
+            }
         \end{column}
     \end{columns}
 \end{frame}
