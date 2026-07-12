@@ -1,0 +1,137 @@
+\documentclass{beamer}
+
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\graphicspath{{../images/}{./images/}}
+
+\usetheme{metropolis} 
+\metroset{
+    block=fill,
+    sectionpage=none
+}
+
+\usepackage{tikz}
+\addtobeamertemplate{footline}{}{
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=south west, yshift=0.1cm, xshift=0.1cm] at (current page.south west) {\includegraphics[height=0.9cm]{logo_unibs.png}};
+  \end{tikzpicture}
+}
+
+% title format
+\setbeamertemplate{navigation symbols}{}
+\setbeamercolor{frametitle}{bg=normal text.bg, fg=black}
+\makeatletter
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip%
+  \begin{beamercolorbox}[%
+      wd=\paperwidth,%
+      sep=0pt,%
+      leftskip=\metropolis@frametitle@padding,%
+      rightskip=\metropolis@frametitle@padding,%
+    ]{frametitle}%
+  \metropolis@frametitlestrut@start%
+  \insertframetitle%
+  \nolinebreak%
+  \metropolis@frametitlestrut@end%
+  \end{beamercolorbox}%
+  \nointerlineskip
+  \vspace*{-0.2ex}
+  \usebeamercolor[fg]{title separator}
+  \textcolor{fg}{\rule{\paperwidth}{0.6pt}}
+}
+\makeatother
+
+\title{Sviluppo e studio di un rilevatore di attacchi data-replay in sistemi di guida cooperativa}
+\author[Modina Riccardo]{
+    Modina Riccardo\\[0.5em]
+    {\footnotesize Relatori: Prof. Renato Lo Cigno, Dott. Lorenzo Ghiro}
+}
+\institute{%
+    Università degli Studi di Brescia\\
+    Corso di Laurea Triennale in Ingegneria Informatica\\[1em]
+    \includegraphics[height=1.5cm]{logo_unibs.png}
+}
+
+\date{{\footnotesize 15 luglio 2026}}
+\begin{document}
+
+\begin{frame}[plain]
+    \titlepage
+\end{frame}
+
+\begin{frame}{Indice}
+    \tableofcontents
+\end{frame}
+
+
+
+
+
+\section{Contesto e Motivazioni}
+
+\begin{frame}{Contesto: Sistemi Cooperativi e Platooning}
+            \begin{itemize}
+                \item \textbf{Evoluzione dei trasporti}: transizione dai tradizionali ADAS a sistemi cooperativi intelligenti (C-ITS), sfruttando le reti veicolari (VANETs) per introdurre una guida cooperativa.
+                \item \textbf{Manovre evolute}: la guida cooperativa permette l'esecuzione di manovre complesse. Questo coordinamento avanzato richiede uno scambio di messaggi continuo e affidabile.
+            \end{itemize}
+            \begin{figure}
+                \centering
+                \includegraphics[width=\textwidth]{Platoon/platoon-structure.png}
+            \end{figure}
+\end{frame}
+
+\begin{frame}{Vulnerabilità e Difesa}
+    \begin{alertblock}{Vulnerabilità}
+        Attacchi classici, ma particolarmente insidiosi sono i comportamenti malevoli (\textit{misbehavior}) operati da nodi legittimi e autenticati.
+    \end{alertblock}
+    \vspace{0.3cm}
+    \begin{itemize}
+        \item \textbf{Necessità di difesa}: per proteggere i veicoli da questo tipo di comportamenti (sistematici o non) si introducono sistemi di \textit{Misbehavior Detection} (MDS) in grado di analizzare la semantica e la coerenza dei messaggi ricevuti.
+    \end{itemize}
+\end{frame}
+
+
+
+
+\section{Stato dell'Arte}
+
+\begin{frame}{Stato dell'Arte: Sistemi MDS}
+            \begin{itemize}
+                \item \textbf{Struttura MDS}: basato o su regole euristiche (cinematica) o su Intelligenza Artificiale
+                \item \textbf{Database per AI}: il training del modello avviene tramite l'uso di database di messaggi, uno dei più noti è il dataset \textit{VeReMi}.
+            \end{itemize}
+\end{frame}
+
+\begin{frame}{Stato dell'Arte: MDS ibrido}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item \textbf{MDS di partenza}: questo lavoro prende in esame un \underline{MDS ibrido} proposto in letteratura.
+                \item \textbf{Funzionamento}: combina regole euristiche e IA in parallelo, pesando le previsioni dei due moduli sui rispettivi valori di confidenza.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{figure}
+                \centering
+                \includegraphics[width=0.90\textwidth]{MDS/mds-architecture.png}
+            \end{figure}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Stato dell'Arte: I Limiti Attuali}
+     \begin{figure}
+        \centering
+        \includegraphics[width=0.70\textwidth]{DRD/offline-performance.png}
+    \end{figure}
+    \vspace{-0.4cm}
+    \begin{itemize}
+        \item \textbf{Limiti di rilevamento}: prestazioni generali ottime, ma ulteriormente perfezionabili contro \textit{Data Replay}.
+        \item \textbf{Latenze e uso dell'IA}: l'uso dell'IA introduce latenze critiche nel real-time, rendendo utile limitarne l'intervento.
+    \end{itemize}      
+\end{frame}
+
+
+\end{document}
