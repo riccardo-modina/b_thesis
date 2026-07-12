@@ -136,13 +136,52 @@
 \section{Contributo della Tesi}
 
 \begin{frame}{Contributo della Tesi}
-    \begin{block}{Contributi}
+    \begin{alertblock}{Contributi}
         \begin{itemize}
             \item \textbf{Progettazione}: sviluppo di un rilevatore \textit{lightweight} mirato all'intercettazione rapida di misbehavior replay-based: \textit{Data Replay} e \textit{Disruptive}.
             \item \textbf{Implementazione}: integrazione del nuovo modulo e revisione della valutazione dell'AI-MDS preesistente.
             \item \textbf{Valutazione delle Performance}: analisi del modulo proposto tramite valutazione del dataset VeReMi e simulazioni di platoon in Plexe.
         \end{itemize}
-    \end{block}
+    \end{alertblock}
+\end{frame}
+
+
+
+\section{Data Replay Detector}
+
+\begin{frame}{Architettura MDS aggiornata}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item \textbf{Posizionamento}: il Data Replay Detector (DRD) viene innestato \textit{a monte} della valutazione parallela.
+                \item \textbf{Funzionamento e Vantaggi}: intercettando le repliche prima di attivare i moduli successivi, si evita il carico dell'IA, aumentando nello stesso momento il numero di attacchi replay-based rilevati.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{figure}
+                \centering
+                \includegraphics[width=0.95\textwidth]{DRD/drd-pos.pdf}
+            \end{figure}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{Logica di Funzionamento DRD}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+            \begin{itemize}
+                \item \textbf{Struttura (Hash Map)}: associa l'hash del payload (chiave) al suo \textit{timestamp} di ricezione (valore).
+                \item \textbf{Valutazione}: se l'hash esiste già, il messaggio è replicato; altrimenti viene aggunto in memoria e prosegue per essere valutato dagli altri moduli.
+                \item \textbf{Pulizia}: rimozione, prima della valutazione, dei messaggi ricevuti da più di 5 secondi.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.45\textwidth}
+            \begin{figure}
+                \centering
+                \includegraphics[width=1.1\textwidth]{DRD/activity-drd.pdf}
+            \end{figure}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 \end{document}
