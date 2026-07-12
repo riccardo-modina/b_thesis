@@ -187,7 +187,7 @@
 
 
 
-\section{Configurazione delle valutazioni}
+\section{Simulazioni e Valutazioni}
 
 \begin{frame}{Analisi Offline: Dataset VeReMi}
     \begin{itemize}
@@ -202,13 +202,26 @@
     \end{itemize}
 \end{frame}
 
-\begin{frame}{Simulazioni Live: Plexe}
-    \begin{columns}
-        \begin{column}{0.55\textwidth}
+\begin{frame}{Simulazioni Live: Framework}
             \begin{itemize}
                 \item \textbf{Ambiente e Obiettivo}: simulazioni in Plexe focalizzate ancora su comportamenti \textit{Replay-Based}.
-                \item \textbf{Metriche di Valutazione}: \underline{Collision Rate}: \% di simulazioni con collisioni; \underline{Tempo di Reazione}: latenza della difesa: $T_{Rilevamento} - T_{Attacco}$.
             \end{itemize}
+            \begin{figure}
+                \centering
+                \includegraphics[width=\textwidth]{Presentation/framework-arch.pdf}
+            \end{figure}
+\end{frame}
+
+\begin{frame}{Simulazioni Live: Parametri e Metriche}
+    \begin{columns}
+        \begin{column}{0.55\textwidth}
+                \textbf{Metriche di Valutazione}:
+                \begin{itemize}
+                    \vspace{0.2cm}
+                    \item \underline{Collision Rate}: \% di simulazioni con collisioni.
+                    \vspace{0.2cm}
+                    \item \underline{Tempo di Reazione}: latenza della difesa ($T_{Rilevamento} - T_{Attacco}$).
+                \end{itemize}
         \end{column}
         \begin{column}{0.45\textwidth}
             \centering
@@ -242,6 +255,88 @@
             }
         \end{column}
     \end{columns}
+\end{frame}
+
+\section{Risultati}
+
+\begin{frame}{Risultati Offline: Dataset VeReMi}
+    \vspace{-0.2cm}
+    \begin{center}
+        \fcolorbox{gray}{white}{%
+            \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+                \color{black}
+                \begin{columns}
+                    \begin{column}{0.5\textwidth}
+                        \centering
+                        \textbf{Data Replay} \\
+                        \includegraphics[width=0.75\textwidth]{Presentation/dr-nolegend.pdf}
+                    \end{column}
+                    \begin{column}{0.5\textwidth}
+                        \centering
+                        \textbf{Disruptive} \\
+                        \includegraphics[width=0.75\textwidth]{Results/results-veremi-dis.pdf}
+                    \end{column}
+                \end{columns}
+                \vspace{0.1cm}
+                \centering
+                \scriptsize{\textit{Metriche (da sinistra a destra): Precision, Recall, F1-Score}}
+            \end{minipage}%
+        }
+    \end{center}
+    
+    L'integrazione del DRD mantiene prestazioni stabili sull'attacco \textit{Disruptive} e aumenta la \textit{Recall} in Data Replay senza intaccare la \textit{Precision}.
+\end{frame}
+
+\begin{frame}{Risultati Live: Prestazioni in Plexe}
+    \begin{columns}
+        \begin{column}{0.48\textwidth}
+            \vspace{0.2cm}
+            \begin{itemize}
+                \item \textbf{Prestazioni stabili}: entrambi i sistemi evitano totalmente le collisioni ($0\%$ \textit{Collision Rate}).
+                \item \textbf{Abbattimento Latenze}: il DRD processa le minacce in \textbf{$\sim 10^{-2}$} ms, contro i \textbf{$\sim 10^{2}$} ms della rete neurale.
+            \end{itemize}
+        \end{column}
+        \begin{column}{0.52\textwidth}
+            \fcolorbox{gray}{white}{%
+                \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+                    \color{black}
+                    \centering
+                    \textbf{Tempi di elaborazione} \vspace{0.1cm} \\
+                    \includegraphics[width=0.95\textwidth]{Results/kde.png} \\
+                    \vspace{0.1cm}
+                    \scriptsize{\textit{Sx: DRD ($10^{-2}$ \textit{ms}) -- Dx: MDS ($10^{2}$ \textit{ms})}}
+                \end{minipage}%
+            }
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\section{Conclusioni e Sviluppi Futuri}
+
+\begin{frame}{Conclusioni}
+    \begin{itemize}
+        \item \textbf{Efficacia Offline}: il DRD intercetta gli attacchi \textit{Data Replay} su VeReMi, aumentando la \textit{Recall} del sistema originale.
+        \vspace{0.4cm}
+        \item \textbf{Prestazioni Live}: nelle simulazioni Plexe i tempi di elaborazione diminuiscono (fino a $10^{-2}$ ms), garantendo un risparmio di risorse e tempo.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}{Sviluppi Futuri}
+    \begin{itemize}
+        \item \textbf{Finestra Temporale Dinamica}: pulizia della \textit{Hash Map} adattativa, calcolata in base alla cinematica del convoglio.
+        \vspace{0.4cm}
+        \item \textbf{Valutazione in Scenari più Complessi}.
+        \vspace{0.4cm}
+        \item \textbf{Protocollo di Difesa Progressivo}: strutturare la risposta dell'MDS su più livelli di intervento, in base alla gravità dell'attacco.
+    \end{itemize}
+\end{frame}
+
+\begin{frame}[plain]
+    \vfill
+    \begin{center}
+        \Huge \textbf{Grazie per l'attenzione!}
+    \end{center}
+    \vfill
 \end{frame}
 
 \end{document}

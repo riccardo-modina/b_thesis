@@ -1,0 +1,51 @@
+@startuml
+skinparam shadowing false
+hide stereotypes
+
+!define BLOCK_BG #FFFFFF
+!define SUBMODULE_BG #FFB469
+!define BORDER_COLOR #1A365D
+!define TEXT_COLOR #212020
+!define ARROW_COLOR #4A5568
+
+skinparam Arrow {
+    Color ARROW_COLOR
+    FontColor TEXT_COLOR
+    FontSize 12
+}
+
+skinparam rectangle {
+    BackgroundColor BLOCK_BG
+    BorderColor BORDER_COLOR
+    FontColor TEXT_COLOR
+    FontSize 14
+    FontStyle bold
+    RoundCorner 8
+    Padding 12
+}
+
+skinparam rectangle<<submodule>> {
+    BackgroundColor SUBMODULE_BG
+    BorderColor BORDER_COLOR
+    FontColor TEXT_COLOR
+    FontSize 13
+    FontStyle normal
+    RoundCorner 4
+}
+
+' --- STRUTTURA DEL DIAGRAMMA ---
+
+rectangle "OMNeT++" as omnet {
+    rectangle "Plexe" as plexe <<submodule>>
+    rectangle "Veins\n802.11p" as veins <<submodule>>
+    
+    plexe .> veins : «extends»
+}
+
+rectangle "TraCi" as traci
+rectangle "SUMO" as sumo 
+
+omnet <-> traci
+traci <-> sumo
+
+@enduml
