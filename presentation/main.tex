@@ -15,7 +15,8 @@
 \usepackage{tikz}
 \addtobeamertemplate{footline}{}{
   \begin{tikzpicture}[remember picture,overlay]
-    \node[anchor=south west, yshift=0.1cm, xshift=0.1cm] at (current page.south west) {\includegraphics[height=0.9cm]{logo_unibs.png}};
+    \node[anchor=south west, yshift=0.1cm, xshift=0.1cm] (logo) at (current page.south west) {\includegraphics[height=0.9cm]{logo_unibs.png}};
+    \node[anchor=south west, xshift=0.1cm, yshift=0.1cm, font=\scriptsize\color{darkgray}] at (logo.south east) {Riccardo Modina -- Corso di Laurea Triennale in Ingegneria Informatica};
   \end{tikzpicture}
 }
 
@@ -227,7 +228,7 @@
         \begin{column}{0.45\textwidth}
             \begin{figure}
                 \centering
-                \includegraphics[width=0.95\textwidth]{DRD/drd-pos.pdf}
+                \includegraphics[width=0.90\textwidth]{DRD/drd-pos.pdf}
             \end{figure}
         \end{column}
     \end{columns}
