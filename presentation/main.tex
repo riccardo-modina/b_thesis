@@ -13,6 +13,7 @@
 }
 
 \usepackage{tikz}
+\usepackage{fontawesome5}
 \addtobeamertemplate{footline}{}{
   \begin{tikzpicture}[remember picture,overlay]
     \node[anchor=south west, yshift=0.1cm, xshift=0.1cm] (logo) at (current page.south west) {\includegraphics[height=0.9cm]{logo_unibs.png}};
@@ -92,17 +93,52 @@
 \end{frame}
 
 \begin{frame}{Vulnerabilità e Difesa}       
-            \begin{alertblock}{Vulnerabilità}
-                Comportamenti malevoli di utenti autenticati.
-            \end{alertblock}
-            \vspace{0.2cm}
-            \begin{figure}
-                \centering
-                \includegraphics[width=0.65\textwidth]{Presentation/semantic_incoherence.png}
-            \end{figure}
-            \begin{alertblock}{Difesa: Sistemi MDS}
-                Ricerca di incoerenze semantiche nei messaggi.
-            \end{alertblock}
+    \begin{center}
+        \resizebox{\textwidth}{!}{
+        \begin{tikzpicture}[
+            box/.style={rectangle, draw, dashed, thick, minimum width=4.5cm, minimum height=1.5cm, align=center},
+            icon/.style={font=\Huge}
+        ]
+            % --- Unauthenticated ---
+            % Cars
+            \node (car1) at (-4, 2) {\includegraphics[width=2.5cm]{Presentation/car_side.png}};
+            \node (car2) at (-1, 2) {\includegraphics[width=2.5cm]{Presentation/car_side.png}};
+            \node (car3) at (2, 2) {\includegraphics[width=2.5cm]{Presentation/car_side.png}};
+            
+            % Messages
+            \draw[->, thick, gray] (car1.north) to[bend left=25] node[midway, above, text=orange] {\faEnvelope\ \faExclamationTriangle} (car2.north);
+            \draw[->, thick, gray] (car1.north) to[bend left=40] (car3.north);
+            
+            \node[text=gray, rotate=90] at (-2.5, 2) {\faWifi};
+            \node[text=gray, rotate=90] at (0.5, 2) {\faWifi};
+            
+            \node[align=center, font=\large] at (-1, 0.5) {Intruso invia messaggi \textbf{non verificati}};
+
+            % Box
+            \node[box, draw=blue!70!black, text=black] (auth_box) at (6.5, 2) {Meccanismi di\\Autenticazione\\(Centralizzati o Distribuiti)};
+
+            % --- Authenticated Misbehavior ---
+            % Cars
+            \node (car4) at (-4, -2) {\includegraphics[width=2.5cm]{Presentation/car_side.png}};
+            \node (car5) at (-1, -2) {\includegraphics[width=2.5cm]{Presentation/car_side.png}};
+            \node (car6) at (2, -2) {\includegraphics[width=2.5cm]{Presentation/car_side.png}};
+            
+            \node[font=\Huge, text=red] at (-2.5, -2) {\faCarCrash};
+
+            % Messages
+            \draw[->, thick, gray] (car4.north) to[bend left=25] node[midway, above] {\textcolor{gray}{\faEnvelope}\ \textcolor{red}{\faFile}} (car5.north);
+            \draw[->, thick, gray] (car4.north) to[bend left=40] (car6.north);
+            
+            \node[text=gray, rotate=90] at (0.5, -2) {\faWifi};
+
+            \node[align=center, font=\large] at (-1, -3.5) {Utente \textbf{autenticato} invia dati \textbf{errati}};
+
+            % Box
+            \node[box, draw=red, text=black] (mds_box) at (6.5, -2) {\textbf{Misbehaviour}\\\textbf{Detection Systems}};
+
+        \end{tikzpicture}
+        }
+    \end{center}
 \end{frame}
 
 
@@ -130,20 +166,21 @@
             }}
             ]
             
-            % Forza il bounding box a essere simmetrico per centrare tutto (x=0 al centro)
-            \path (-7, 0) -- (7, 0);
-            
+            \path (-5, 0) -- (5, 0);
             % Overview
             \node[font=\Large\bfseries] (approcci) at (0, 3.5) {basato su};
-            \node[font=\large\bfseries] (euristici) at (-2.5, 2) {regole euristiche};
-            \node[font=\large\bfseries] (neurali) at (2.5, 2) {reti neurali};
+            \node[font=\large\bfseries, align=center] (euristici) at (-2.5, 1.3) {regole euristiche\\[-0.1cm]\includegraphics[height=1.6cm]{Presentation/icon_heuristics.png}};
+            \node[font=\large\bfseries, align=center] (neurali) at (2.5, 1.3) {reti neurali\\[-0.1cm]\includegraphics[height=1.6cm]{Presentation/icon_ai.png}};
             
-            \draw[thick] (approcci.south) -- ++(0,-0.5) -| (euristici.north);
-            \draw[thick] (approcci.south) -- ++(0,-0.5) -| (neurali.north);
+            \draw[thick] (approcci.south) -- ++(0,-0.3) -| (euristici.north);
+            \draw[thick] (approcci.south) -- ++(0,-0.3) -| (neurali.north);
 
-            % MDS logic
-            \node[env] (env_in) at (-4.5, -1) {};
-            \node[box, fill=gray!15, minimum height=1.5cm, minimum width=4cm] (box_mds) at (0, -1) {\textbf{Sistema MDS} \\ \scriptsize (Analisi dei messaggi)};
+            \node[opacity=0.25] (veicolo) at (0, -0.75) {\includegraphics[width=6.5cm]{Presentation/car_side.png}};
+            
+            \vspace{1cm}
+            \node[env] (env_in) at (-4.5, -1) {};   
+            
+            \node[box, fill=gray!15, minimum height=1cm, minimum width=3cm] (box_mds) at (0, -1) {\textbf{Sistema MDS}};
             
             \node[env] (env_ok) at (4.5, 0.2) {}; 
             \draw[line width=3pt, green!70!black] (4.2, 0) -- (4.4, -0.2) -- (4.9, 0.5);
@@ -163,6 +200,86 @@
     \end{figure}
 \end{frame}
 
+\newcommand{\hlalert}[1]{\tikz[baseline=(X.base)] \node[draw=orange, fill=orange!10, thick, rounded corners=3pt, inner sep=2pt] (X) {#1};}
+
+\begin{frame}{Dataset VeReMi}
+    \begin{columns}[c]
+        \begin{column}{0.4\textwidth}
+            \textit{Vehicular Reference Misbehavior} (VeReMi), composto da messaggi veicolari generati all'interno dello scenario SUMO urbano della città di Lussemburgo (LuST).
+        \end{column}
+        \begin{column}{0.6\textwidth}
+            \begin{table}
+                \centering
+                \resizebox{0.95\textwidth}{!}{
+                \begin{tabular}{@{}ll@{}}
+                    \toprule
+                    \textbf{Malfunzionamenti} & \textbf{Attacchi} \\
+                    \midrule
+                    \textbf{Position malfunction} & Denial of Service \\
+                    \hspace{0.3cm} \hlalert{constant position} & \\
+                    \hspace{0.3cm} \hlalert{random position} & \\
+                    \hspace{0.3cm} constant offset & \\
+                    \hspace{0.3cm} \hlalert{random offset} & \\
+                    \addlinespace
+                    \textbf{Speed Malfunction} & DoS Random \\
+                    \hspace{0.3cm} constant & \\
+                    \hspace{0.3cm} \hlalert{random speed} & \\
+                    \hspace{0.3cm} constant offset & \\
+                    \hspace{0.3cm} \hlalert{random offset} & \\
+                    \addlinespace
+                    \textbf{Delayed Messages} & \hlalert{Data Replay} \\
+                    & \hlalert{Disruptive Attack} \\
+                    & \hlalert{Eventual Stop} \\
+                    & Traffic Congestion Sybil \\
+                    \bottomrule
+                \end{tabular}
+                }
+            \end{table}
+        \end{column}
+    \end{columns}
+\end{frame}
+
+\begin{frame}{VeReMi: Attacchi Replay-Based}
+    \begin{columns}[T]
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Data Replay}
+                Dati copiati da messaggi di un target \textbf{fisso}.
+            \end{alertblock}
+            
+            \vspace{0.3cm}
+            \begin{center}
+            \begin{tikzpicture}[scale=0.85, transform shape]
+                \node[align=center] (att) at (0,0) {\includegraphics[width=2.5cm]{Presentation/car_side.png}\\\textbf{Attaccante}};
+                \node[align=center] (tgt) at (4,0) {\includegraphics[width=2.5cm]{Presentation/car_side.png}\\\textbf{Target} (Fisso)};
+                
+                \draw[<-, thick, mLightBrown, dashed] (att.east) -- (tgt.west);
+            \end{tikzpicture}
+            \end{center}
+        \end{column}
+        
+        \begin{column}{0.48\textwidth}
+            \begin{alertblock}{Disruptive Attack}
+                Dati copiati da messaggi di un veicolo scelto \textbf{casualmente} ad ogni istante temporale.
+            \end{alertblock}
+            
+            \vspace{0.3cm}
+            \begin{center}
+            \begin{tikzpicture}[scale=0.85, transform shape]
+                \node[align=center] (att) at (0,0) {\includegraphics[width=2.5cm]{Presentation/car_side.png}\\\textbf{Attaccante}};
+                
+                \node[align=center] (t1) at (3.5, 1.8) {\includegraphics[width=1.5cm]{Presentation/car_side.png}};
+                \node[align=center] (t2) at (4.5, 0) {\includegraphics[width=1.5cm]{Presentation/car_side.png}};
+                \node[align=center] (t3) at (3.5, -1.8) {\includegraphics[width=1.5cm]{Presentation/car_side.png}};
+                
+                \draw[-, thick, mLightBrown, dashed] (att.east) -- (t1.west);
+                \draw[<-, thick, mLightBrown, dashed] (att.east) -- (t2.west);
+                \draw[-, thick, mLightBrown, dashed] (att.east) -- (t3.west);
+            \end{tikzpicture}
+            \end{center}
+        \end{column}
+    \end{columns}
+\end{frame}
+
 \begin{frame}{Stato dell'Arte: MDS ibrido}
     \begin{columns}
         \begin{column}{0.55\textwidth}
@@ -174,22 +291,30 @@
         \begin{column}{0.45\textwidth}
             \begin{figure}
                 \centering
-                \includegraphics[width=0.90\textwidth]{MDS/mds-architecture.png}
+                \includegraphics[width=0.90\textwidth]{MDS/mds-architecture.png}$^*$
             \end{figure}
         \end{column}
     \end{columns}
+    \vfill
+    \begin{center}
+        \tiny \textit{$^*$ Immagine tratta da - Physics Joins AI: A Real-Time Hybrid Misbehavior Detection Framework for Vehicular Networks}
+    \end{center}
 \end{frame}
 
 \begin{frame}{Stato dell'Arte: I Limiti Attuali}
      \begin{figure}
         \centering
-        \includegraphics[width=0.70\textwidth]{DRD/offline-performance.png}
+        \includegraphics[width=0.70\textwidth]{DRD/offline-performance.png}$^*$
     \end{figure}
     \vspace{-0.4cm}
     \begin{itemize}
-        \item \textbf{Limiti di rilevamento}: prestazioni generali ottime, ma ulteriormente perfezionabili contro \textit{Data Replay}.
+        \item \textbf{Limiti di rilevamento} per \textit{Data Replay}.
         \item \textbf{Latenze e uso dell'IA}: l'uso dell'IA introduce latenze critiche nel real-time, rendendo utile limitarne l'intervento.
     \end{itemize}      
+    \vfill
+    \begin{center}
+        \tiny \textit{$^*$ Risultati tratti da - Physics Joins AI: A Real-Time Hybrid Misbehavior Detection Framework for Vehicular Networks}
+    \end{center}
 \end{frame}
 
 \section{Contributo della Tesi}
@@ -275,33 +400,65 @@
 
 \section{Simulazioni e Valutazioni}
 
-\begin{frame}{Analisi Offline: Dataset VeReMi}
-    \begin{itemize}
-        \item \textbf{Il Dataset}: \textit{Vehicular Reference Misbehavior} (VeReMi), composto da messaggi veicolari generati in uno scenario urbano simulato (città di Lussemburgo).
-        \item \textbf{Focus}: analisi mirata agli attacchi \textit{Replay-Based} (Data Replay e Disruptive).
-        \item \textbf{Metriche di Valutazione}:
-        \begin{itemize}
-            \item \underline{Precision}: percentuale di messaggi bloccati che erano realmente attacchi.
-            \item \underline{Recall}: percentuale di attacchi reali intercettati dal sistema.
-            \item \underline{F1-Score}: media armonica tra le due metriche precedenti.
-        \end{itemize}
-    \end{itemize}
-\end{frame}
-
-\begin{frame}{Simulazioni Live: Framework}
-            \begin{itemize}
-                \item \textbf{Ambiente e Obiettivo}: simulazioni in Plexe focalizzate ancora su comportamenti \textit{Replay-Based}.
-            \end{itemize}
+\begin{frame}{Setup delle Simulazioni}
+    \begin{columns}[T]
+        \begin{column}{0.30\textwidth}
+            \vspace{1.5cm}
+            \textbf{Offline (VeReMi)}
+            
+            \vspace{0.5cm}
+            Analisi del dataset con focus su \textit{Replay-Based}.
+        \end{column}
+        
+        \hfill\vrule\hfill
+        
+        \begin{column}{0.65\textwidth}
+            \textbf{Online (Plexe)}
+            
+            \begin{table}
+                \centering
+                \resizebox{0.75\textwidth}{!}{
+                \begin{tabular}{@{}ll@{}}
+                    \toprule
+                    \textbf{Parametro} & \textbf{Valore} \\
+                    \midrule
+                    \multicolumn{2}{@{}l}{\textbf{Scenario}} \\
+                    \hspace{0.3cm} Ambiente & Autostrada a 3 corsie \\
+                    \hspace{0.3cm} Platoon & 4 veicoli a 100 km/h \\
+                    \hspace{0.3cm} CACC & PLOEG (Headway 0.5 s) \\
+                    \hspace{0.3cm} Ripetizioni & 100 \\
+                    \addlinespace
+                    \multicolumn{2}{@{}l}{\textbf{Comunicazione}} \\
+                    \hspace{0.3cm} L2 & dual radio 802.11p \\
+                    \hspace{0.3cm} Beaconing & 10 Hz \\
+                    \bottomrule
+                \end{tabular}
+                }
+            \end{table}
+            
+            \vspace{-0.2cm}
             \begin{figure}
                 \centering
-                \includegraphics[width=\textwidth]{Presentation/framework-arch.pdf}
+                \includegraphics[width=0.9\textwidth]{Presentation/framework-arch.pdf}
             \end{figure}
+        \end{column}
+    \end{columns}
 \end{frame}
 
 \begin{frame}{Simulazioni Live: Parametri e Metriche}
     \begin{columns}
-        \begin{column}{0.55\textwidth}
-                \textbf{Metriche di Valutazione}:
+        \begin{column}{0.48\textwidth}
+            \textbf{Metriche di Valutazione Offline} utilizzate per valutare l'accurcy del modulo DRD:
+            \begin{itemize}
+                \item \underline{Precision}
+                \item \underline{Recall}
+                \item \underline{F1-Score}
+            \end{itemize}
+        \end{column}
+        
+        \hfill\vrule\hfill
+        \begin{column}{0.48\textwidth}
+                \textbf{Metriche di Valutazione Online}:
                 \begin{itemize}
                     \vspace{0.2cm}
                     \item \underline{Collision Rate}: \% di simulazioni con collisioni.
@@ -309,58 +466,27 @@
                     \item \underline{Tempo di Reazione}: latenza della difesa ($T_{Rilevamento} - T_{Attacco}$).
                 \end{itemize}
         \end{column}
-        \begin{column}{0.45\textwidth}
-            \centering
-            \textbf{Scenario} \vspace{0.1cm}
-            
-            \resizebox{0.95\textwidth}{!}{
-            \begin{tabular}{lc}
-                \toprule
-                \textbf{Parametro} & \textbf{Valore} \\
-                \midrule
-                Ambiente & Autostrada a 3 corsie \\
-                Platoon & 4 veicoli a 100 km/h \\
-                CACC & PLOEG (Headway 0.5 s) \\
-                Ripetizioni & 100 \\
-                \bottomrule
-            \end{tabular}
-            }
-            
-            \vspace{0.4cm}
-            \textbf{Comunicazione} \vspace{0.1cm}
-            
-            \resizebox{0.95\textwidth}{!}{
-            \begin{tabular}{lc}
-                \toprule
-                \textbf{Parametro} & \textbf{Valore} \\
-                \midrule
-                L2 & dual radio 802.11p \\
-                Beaconing & 10 Hz \\
-                \bottomrule
-            \end{tabular}
-            }
-        \end{column}
     \end{columns}
 \end{frame}
 
 \section{Risultati}
 
 \begin{frame}{Risultati Offline: Dataset VeReMi}
-    \vspace{-0.2cm}
     \begin{center}
+        \makebox[\textwidth][c]{
         \fcolorbox{gray}{white}{%
-            \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+            \begin{minipage}{1.1\textwidth}
                 \color{black}
                 \begin{columns}
                     \begin{column}{0.5\textwidth}
                         \centering
                         \textbf{Data Replay} \\
-                        \includegraphics[width=0.75\textwidth]{Presentation/dr-nolegend.pdf}
+                        \includegraphics[width=0.93\linewidth]{Presentation/dr-nolegend.pdf}
                     \end{column}
                     \begin{column}{0.5\textwidth}
                         \centering
                         \textbf{Disruptive} \\
-                        \includegraphics[width=0.75\textwidth]{Results/results-veremi-dis.pdf}
+                        \includegraphics[width=0.93\linewidth]{Results/results-veremi-dis.pdf}
                     \end{column}
                 \end{columns}
                 \vspace{0.1cm}
@@ -368,33 +494,18 @@
                 \scriptsize{\textit{Metriche (da sinistra a destra): Precision, Recall, F1-Score}}
             \end{minipage}%
         }
+        }
     \end{center}
-    
-    L'integrazione del DRD mantiene prestazioni stabili sull'attacco \textit{Disruptive} e aumenta la \textit{Recall} in Data Replay senza intaccare la \textit{Precision}.
 \end{frame}
 
 \begin{frame}{Risultati Live: Prestazioni in Plexe}
-    \begin{columns}
-        \begin{column}{0.48\textwidth}
-            \vspace{0.2cm}
-            \begin{itemize}
-                \item \textbf{Prestazioni stabili}: entrambi i sistemi evitano totalmente le collisioni ($0\%$ \textit{Collision Rate}).
-                \item \textbf{Abbattimento Latenze}: il DRD processa le minacce in \textbf{$\sim 10^{-2}$} ms, contro i \textbf{$\sim 10^{2}$} ms della rete neurale.
-            \end{itemize}
-        \end{column}
-        \begin{column}{0.52\textwidth}
-            \fcolorbox{gray}{white}{%
+            \fcolorbox{gray}{white}{
                 \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
                     \color{black}
                     \centering
-                    \textbf{Tempi di elaborazione} \vspace{0.1cm} \\
-                    \includegraphics[width=0.95\textwidth]{Results/kde.png} \\
-                    \vspace{0.1cm}
-                    \scriptsize{\textit{Sx: DRD ($10^{-2}$ \textit{ms}) -- Dx: MDS ($10^{2}$ \textit{ms})}}
-                \end{minipage}%
+                    \includegraphics[width=0.85\textwidth]{Results/kde.png}
+                \end{minipage}
             }
-        \end{column}
-    \end{columns}
 \end{frame}
 
 \section{Conclusioni e Sviluppi Futuri}
@@ -411,7 +522,6 @@
         \begin{itemize}
             \item Finestra Temporale Dinamica.
             \item Valutazione in Scenari più Complessi.
-            \item Protocollo di Difesa Progressivo.
         \end{itemize}
     \end{alertblock}
 \end{frame}
@@ -422,6 +532,85 @@
         \Huge \textbf{Grazie per l'attenzione!}
     \end{center}
     \vfill
+\end{frame}
+
+
+
+% immagini della tesi
+
+\begin{frame}{Platoon - cacc}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Platoon/cacc.png}
+\end{frame}
+
+\begin{frame}{Platoon - com-top}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Platoon/com-top.pdf}
+\end{frame}
+
+\begin{frame}{Results - cm}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Results/cm.pdf}
+\end{frame}
+
+\begin{frame}{Results - results-veremi-dr}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Results/results-veremi-dr.pdf}
+\end{frame}
+
+\begin{frame}{Results - bp}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Results/bp.png}
+\end{frame}
+
+\begin{frame}{DRD - live-performace}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{DRD/live-performace.pdf}
+\end{frame}
+
+\begin{frame}{MDS - tassonomia-md}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{MDS/tassonomia-md.pdf}
+\end{frame}
+
+\begin{frame}{Context - cam-structure}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Context/cam-structure.png}
+\end{frame}
+
+\begin{frame}{Context - denm-structure}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Context/denm-structure.png}
+\end{frame}
+
+\begin{frame}{Context - its-architecture}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Context/its-architecture.png}
+\end{frame}
+
+\begin{frame}{Context - message-flow}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Context/message-flow.png}
+\end{frame}
+
+\begin{frame}{Context - nt-message-signed}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Context/nt-message-signed.png}
+\end{frame}
+
+\begin{frame}{Context - veins-architecture}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{Context/veins-architecture.png}
+\end{frame}
+
+\begin{frame}{DataReplay - tassonomia-data-replay}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{DataReplay/tassonomia-data-replay.pdf}
+\end{frame}
+
+\begin{frame}{DataReplay - class-plexe}
+    \centering
+    \includegraphics[width=0.9\textwidth,height=0.8\textheight,keepaspectratio]{DataReplay/class-plexe.pdf}
 \end{frame}
 
 \end{document}
