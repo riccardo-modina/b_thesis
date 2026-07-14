@@ -203,43 +203,28 @@
 \newcommand{\hlalert}[1]{\tikz[baseline=(X.base)] \node[draw=orange, fill=orange!10, thick, rounded corners=3pt, inner sep=2pt] (X) {#1};}
 
 \begin{frame}{Dataset VeReMi}
-    \begin{columns}[c]
-        \begin{column}{0.4\textwidth}
-            \textit{Vehicular Reference Misbehavior} (VeReMi), composto da messaggi veicolari generati all'interno dello scenario SUMO urbano della città di Lussemburgo (LuST).
-        \end{column}
-        \begin{column}{0.6\textwidth}
-            \begin{table}
-                \centering
-                \resizebox{0.95\textwidth}{!}{
-                \begin{tabular}{@{}ll@{}}
-                    \toprule
-                    \textbf{Malfunzionamenti} & \textbf{Attacchi} \\
-                    \midrule
-                    \textbf{Position malfunction} & Denial of Service \\
-                    \hspace{0.3cm} \hlalert{constant position} & \\
-                    \hspace{0.3cm} \hlalert{random position} & \\
-                    \hspace{0.3cm} constant offset & \\
-                    \hspace{0.3cm} \hlalert{random offset} & \\
-                    \addlinespace
-                    \textbf{Speed Malfunction} & DoS Random \\
-                    \hspace{0.3cm} constant & \\
-                    \hspace{0.3cm} \hlalert{random speed} & \\
-                    \hspace{0.3cm} constant offset & \\
-                    \hspace{0.3cm} \hlalert{random offset} & \\
-                    \addlinespace
-                    \textbf{Delayed Messages} & \hlalert{Data Replay} \\
-                    & \hlalert{Disruptive Attack} \\
-                    & \hlalert{Eventual Stop} \\
-                    & Traffic Congestion Sybil \\
-                    \bottomrule
-                \end{tabular}
-                }
-            \end{table}
-        \end{column}
-    \end{columns}
+    \textit{Vehicular Reference Misbehavior} (VeReMi), composto da messaggi veicolari generati all'interno dello scenario SUMO urbano della città di Lussemburgo (LuST).
+    
+    \vspace{0.4cm}
+    \begin{table}
+        \centering
+        \resizebox{0.8\textwidth}{!}{
+        \begin{tabular}{@{}lll@{}}
+            \toprule
+            \multicolumn{2}{l}{\textbf{Malfunzionamenti}} & \\
+            \midrule
+            \textbf{Posizione} & \textbf{Velocità} & \\
+            \hlalert{constant position} & constant & \hlalert{Data Replay} \\
+            \hlalert{random position} & \hlalert{random speed} & \hlalert{Disruptive Attack} \\
+            constant offset & constant offset & \hlalert{Eventual Stop} \\
+            \hlalert{random offset} & \hlalert{random offset} & \\
+            \bottomrule
+        \end{tabular}
+        }
+    \end{table}
 \end{frame}
 
-\begin{frame}{VeReMi: Attacchi Replay-Based}
+\begin{frame}{VeReMi: Comportamenti Replay-Based}
     \begin{columns}[T]
         \begin{column}{0.48\textwidth}
             \begin{alertblock}{Data Replay}
@@ -249,7 +234,7 @@
             \vspace{0.3cm}
             \begin{center}
             \begin{tikzpicture}[scale=0.85, transform shape]
-                \node[align=center] (att) at (0,0) {\includegraphics[width=2.5cm]{Presentation/car_side.png}\\\textbf{Attaccante}};
+                \node[align=center] (att) at (0,0) {\includegraphics[width=2.5cm]{Presentation/car_side.png}\\\textbf{Veicolo Malevolo}};
                 \node[align=center] (tgt) at (4,0) {\includegraphics[width=2.5cm]{Presentation/car_side.png}\\\textbf{Target} (Fisso)};
                 
                 \draw[<-, thick, mLightBrown, dashed] (att.east) -- (tgt.west);
@@ -258,14 +243,14 @@
         \end{column}
         
         \begin{column}{0.48\textwidth}
-            \begin{alertblock}{Disruptive Attack}
+            \begin{alertblock}{Disruptive}
                 Dati copiati da messaggi di un veicolo scelto \textbf{casualmente} ad ogni istante temporale.
             \end{alertblock}
             
             \vspace{0.3cm}
             \begin{center}
             \begin{tikzpicture}[scale=0.85, transform shape]
-                \node[align=center] (att) at (0,0) {\includegraphics[width=2.5cm]{Presentation/car_side.png}\\\textbf{Attaccante}};
+                \node[align=center] (att) at (0,0) {\includegraphics[width=2.5cm]{Presentation/car_side.png}\\\textbf{Veicolo Malevolo}};
                 
                 \node[align=center] (t1) at (3.5, 1.8) {\includegraphics[width=1.5cm]{Presentation/car_side.png}};
                 \node[align=center] (t2) at (4.5, 0) {\includegraphics[width=1.5cm]{Presentation/car_side.png}};
@@ -295,9 +280,9 @@
             \end{figure}
         \end{column}
     \end{columns}
-    \vfill
+    \vspace{-0.4cm}
     \begin{center}
-        \tiny \textit{$^*$ Immagine tratta da - Physics Joins AI: A Real-Time Hybrid Misbehavior Detection Framework for Vehicular Networks}
+        \scalebox{0.85}{\tiny \textit{$^*$ Physics Joins AI: A Real-Time Hybrid Misbehavior Detection Framework for Vehicular Networks, Elsevier Computer Communications, 2026}}
     \end{center}
 \end{frame}
 
@@ -313,7 +298,7 @@
     \end{itemize}      
     \vfill
     \begin{center}
-        \tiny \textit{$^*$ Risultati tratti da - Physics Joins AI: A Real-Time Hybrid Misbehavior Detection Framework for Vehicular Networks}
+        \scalebox{0.85}{\tiny \textit{$^*$ Physics Joins AI: A Real-Time Hybrid Misbehavior Detection Framework for Vehicular Networks, Elsevier Computer Communications, 2026}}
     \end{center}
 \end{frame}
 
@@ -400,7 +385,7 @@
 
 \section{Simulazioni e Valutazioni}
 
-\begin{frame}{Setup delle Simulazioni}
+\begin{frame}{Scenari per la Validazione Sperimentale}
     \begin{columns}[T]
         \begin{column}{0.30\textwidth}
             \vspace{1.5cm}
@@ -445,7 +430,7 @@
     \end{columns}
 \end{frame}
 
-\begin{frame}{Simulazioni Live: Parametri e Metriche}
+\begin{frame}{Indicatori di Performance}
     \begin{columns}
         \begin{column}{0.48\textwidth}
             \textbf{Metriche di Valutazione Offline} utilizzate per valutare l'accurcy del modulo DRD:
@@ -498,7 +483,17 @@
     \end{center}
 \end{frame}
 
-\begin{frame}{Risultati Live: Prestazioni in Plexe}
+\begin{frame}{Risultati Online: Collision Rate}
+    \fcolorbox{gray}{white}{
+                \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
+                    \color{black}
+                    \centering
+                    \includegraphics[width=0.85\textwidth]{Presentation/coll-rate-histogram.png}
+                \end{minipage}
+            }
+\end{frame}
+
+\begin{frame}{Risultati Online: Prestazioni in Plexe}
             \fcolorbox{gray}{white}{
                 \begin{minipage}{\dimexpr\textwidth-2\fboxsep-2\fboxrule\relax}
                     \color{black}
@@ -529,7 +524,7 @@
 \begin{frame}[plain]
     \vfill
     \begin{center}
-        \Huge \textbf{Grazie per l'attenzione!}
+        \Huge \textbf{Grazie per l'attenzione}
     \end{center}
     \vfill
 \end{frame}
